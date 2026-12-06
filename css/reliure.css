@@ -196,16 +196,17 @@
 /* ---------- text size: smaller than the page scale on large screens (--t = text unit, never above --u) ---------- */
 .book { --t: min(var(--u), max(calc(var(--u) * .68), 1.3px)); }
 .pg { font-size: calc(var(--t) * 11.5); }
-.pg--text { display: flex; flex-direction: column; align-items: flex-start; padding: calc(var(--u) * 34) calc(var(--u) * 40) 0 calc(var(--u) * 30); }
-.pg--text .kicker, .pg--text .title, .pg--text .body { position: static; margin: 0; }
+.pg--text { display: flex; flex-direction: column; align-items: flex-start; padding: calc(var(--u) * 34) calc(var(--u) * 40) calc(var(--u) * 34) calc(var(--u) * 30); }
+.pg--text .kicker,.pg--text .title, .pg--text .body { position: static; margin: 0; }
 .pg--text .kicker { font-size: calc(var(--t) * 10); }
 .pg--text .title { margin-top: calc(var(--t) * 10); font-size: calc(var(--t) * 38); }
-.pg--text .body { margin-top: calc(var(--t) * 18); gap: calc(var(--t) * 8); max-width: calc(var(--t) * 250); }
+/* the description sits at the bottom of the page; the sticker moves up into the free space */
+.pg--text .body { margin-top: auto; padding-top: calc(var(--t) * 18); gap: calc(var(--t) * 8); max-width: calc(var(--t) * 250); }
 .pg--text .line { font-size: calc(var(--t) * 11.5); }
 .pg--text .line .status-icon { width: calc(var(--t) * 13); height: calc(var(--t) * 13); margin-top: calc(var(--t) * 2); }
 .pg--text .tools { font-size: calc(var(--t) * 9.5); }
 .pg--text .links a { font-size: calc(var(--t) * 11); }
-.pg--photo .label { font-size: calc(var(--t) * 11); padding: calc(var(--t) * 5) calc(var(--t) * 16); }
+.pg--text .sticker { left: auto; right: calc(var(--u) * 44); top: calc(var(--u) * 170); bottom: auto; }.pg--photo .label { font-size: calc(var(--t) * 11); padding: calc(var(--t) * 5) calc(var(--t) * 16); }
 .pg--photo .num { font-size: calc(var(--t) * 64); }
 .pg--photo .shot .soon { font-size: calc(var(--t) * 22); }
 .pg--end .big { font-size: calc(var(--t) * 28); }
@@ -216,17 +217,22 @@
 /* ---------- small screens (short phones, landscape): text never under about 12px, tighter text page ---------- */
 @media (max-height: 43rem) and (max-width: 60rem) {
   .book { --t: max(var(--u), 1.04px); }
-  .pg--text { padding: calc(var(--u) * 18) calc(var(--u) * 34) 0 calc(var(--u) * 20); }
+  .pg--text { padding: calc(var(--u) * 18) calc(var(--u) * 34) calc(var(--u) * 18) calc(var(--u) * 20); }
   .pg--text .title { font-size: calc(var(--t) * 26); margin-top: calc(var(--t) * 4); }
-  .pg--text .body { margin-top: calc(var(--t) * 8); gap: calc(var(--t) * 5); max-width: none; }
+  .pg--text .body { padding-top: calc(var(--t) * 8); gap: calc(var(--t) * 5); max-width: none; }
   .pg--text .line { line-height: 1.35; gap: 0; }
   .pg--text .line .status-icon { display: none; }
   .pg--text .tools, .pg--text .links { padding-left: 0; }
   .pg--text .tools { font-size: calc(var(--t) * 10.5); line-height: 1.35; }
   .pg--text .sticker, .pg--text .tape { display: none; }
 }
+/* when the dock would cover the text (smaller or shorter screens), the description stops just above the dock */
+@media (max-width: 89.9rem), (max-height: 56rem) {
+  .pg--text { padding-bottom: max(calc(var(--u) * 18), calc(clamp(3rem, 6.5vh, 3.8rem) + var(--ph) + 10.8rem - var(--vh))); }
+}
 /* landscape phones: a smaller dock so it does not cover the text */
 @media (max-height: 30rem) and (orientation: landscape) {
   .page-binder .dock { scale: .55; transform-origin: 50% 100%; }
-  .pg--text .body { gap: calc(var(--t) * 3); margin-top: calc(var(--t) * 5); }
+  .pg--text { padding-bottom: calc(var(--u) * 10); } /* no spare height here */
+  .pg--text .body { gap: calc(var(--t) * 3); padding-top: calc(var(--t) * 5); }
 }
