@@ -1,0 +1,69 @@
+/* Quests — DA 3 "carnet": an open notebook whose pages turn in WebGL (js/quests.js).
+   The pages themselves are drawn on canvas textures; this file only places the book and its controls. */
+
+.page-cn { overflow: hidden; height: var(--vh); overscroll-behavior: none; }
+.page-cn .page-header { position: relative; z-index: 5; pointer-events: none; }
+.page-cn .page-header a { pointer-events: auto; }
+.page-cn .ui-home-corner { display: none; } /* the site name links home */
+.page-cn .ui-legal-corner { position: fixed; right: var(--edge); bottom: clamp(1rem, 3.33vh, 2.25rem); z-index: 55; margin: 0; }
+
+.cn { position: fixed; inset: 0; z-index: 1; }
+
+/* the book: sized by JS (--bw / --bh); the canvas is larger so a lifted page never gets clipped */
+.cn__book {
+  position: absolute; left: 50%; top: calc(50% - 1.25rem); width: var(--bw, 60rem); height: var(--bh, 40rem); translate: -50% -50%;
+  opacity: 0; scale: .96; transform-origin: 50% 60%;
+  transition: opacity .8s ease, scale .9s cubic-bezier(.2, .8, .2, 1);
+}
+.cn.is-ready .cn__book { opacity: 1; scale: 1; }
+.cn__book::before { /* the closed block of pages under the sheets + the desk shadow */
+  content: ""; position: absolute; inset: 0; border-radius: 3px 6px 6px 3px; background: #efe6d6;
+  box-shadow: 0 1px 0 #e4d9c6, 0 2px 0 #fbf7ef, 0 3px 0 #e1d6c2, 0 4px 0 #fbf7ef, 0 5px 0 #dcd0bb,
+              0 1.6rem 2.2rem rgb(41 28 18 / .28), 0 .4rem .8rem rgb(41 28 18 / .18);
+}
+.cn.is-single .cn__book::before { border-radius: 2px 6px 6px 2px; }
+.cn__canvas {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: var(--cw, 70rem); height: var(--ch, 47rem);
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.cn__canvas.is-dragging { cursor: grabbing; }
+.cn__canvas.is-link { cursor: pointer; }
+.cn.is-single .cn__canvas { left: calc(50% + var(--sx, 0px)); }
+
+/* page controls */
+.cn__nav { position: fixed; left: 50%; top: clamp(.9rem, 2.6vh, 1.8rem); translate: -50% 0; z-index: 6; display: flex; align-items: center; gap: .9rem; }
+.cn__btn {
+  width: 2.5rem; height: 2.5rem; border: 1.5px solid var(--color-ink); border-radius: 50%; background: transparent; color: var(--color-ink);
+  font: 1.25rem/1 var(--font-body); cursor: pointer; transition: background-color .2s ease, color .2s ease, opacity .2s ease;
+}
+.cn__btn:hover:not(:disabled) { background: var(--color-ink); color: var(--color-page-bg); }
+.cn__btn:disabled { opacity: .3; cursor: default; }
+.cn__count { min-width: 5.2rem; text-align: center; font-size: .9375rem; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.cn__hint {
+  position: fixed; left: 50%; top: clamp(3.9rem, 8.4vh, 5.2rem); translate: -50% 0; z-index: 4; pointer-events: none; white-space: nowrap;
+  font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--color-ink-muted); transition: opacity .6s ease;
+}
+.cn__hint.is-gone { opacity: 0; }
+@media (max-width: 40rem) { .cn__nav { top: auto; bottom: 7.6rem; } .cn__hint { top: auto; bottom: 6.5rem; } }
+
+/* same content as HTML: hidden until a link gets keyboard focus, then a paper card; the only view without WebGL */
+.cn__index:not(:focus-within) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cn__index:focus-within, .cn.is-nogl .cn__index {
+  position: fixed; left: var(--edge); top: 4.5rem; z-index: 20; width: min(34rem, 92vw); max-height: 70vh; overflow: auto; display: grid; gap: 1.2rem;
+  padding: 1.1rem 1.3rem; list-style: none; background: var(--color-photo-border); box-shadow: 0 .6rem 1.4rem rgb(41 28 18 / .22);
+}
+.cn.is-nogl .cn__index { position: absolute; left: 50%; translate: -50% 0; clip: auto; }
+.cn__index h2 { font-family: var(--font-handwritten); font-weight: 400; font-size: 1.8rem; line-height: 1.1; }
+.cn__index p { margin-top: .3rem; font-size: .9375rem; line-height: 1.5; }
+.cn__index a { margin-right: 1rem; }
+
+.cn__message {
+  position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 6; width: min(26rem, 88vw); padding: 1.6rem 1.4rem;
+  text-align: center; background: var(--color-photo-border); box-shadow: 0 .6rem 1.4rem rgb(41 28 18 / .18);
+  font-family: var(--font-handwritten); font-size: 1.6rem; line-height: 1.2;
+}
+.cn__message[hidden] { display: none; }
+.cn__message p + p { margin-top: .6rem; font-family: var(--font-body); font-size: .9375rem; color: var(--color-ink-muted); }
+.cn__message .works__retry { margin-top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) { .cn__book, .cn__hint, .cn__btn { transition: none; } }
