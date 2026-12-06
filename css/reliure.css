@@ -98,9 +98,9 @@
 .pg--intro .pin { left: calc(var(--u) * 44); top: calc(var(--u) * 18); background-image: url("../assets/img/quests/pin-wood-2.webp"); rotate: 8deg; }
 
 /* last page (right of the last spread) */
-.pg--end .big { left: calc(var(--u) * 30); right: calc(var(--u) * 30); top: calc(var(--u) * 150); margin: 0; text-align: center; font-family: var(--font-handwritten); font-weight: 400; font-size: calc(var(--u) * 34); line-height: 1.15; }
+.pg--end .big { left: calc(var(--u) * 30); right: calc(var(--u) * 30); top: calc(var(--u) * 120); margin: 0; text-align: center; font-family: var(--font-handwritten); font-weight: 400; font-size: calc(var(--u) * 28); line-height: 1.15; }
 .pg--end .sub { left: calc(var(--u) * 30); right: calc(var(--u) * 30); top: calc(var(--u) * 232); margin: 0; text-align: center; color: var(--color-ink-muted); font-size: calc(var(--u) * 10.5); }
-.pg--end .sticker { left: 50%; top: calc(var(--u) * 276); width: calc(var(--u) * 40); translate: -50% 0; rotate: -8deg; }
+.pg--end .sticker { left: 50%; top: calc(var(--u) * 268); width: calc(var(--u) * 40); translate: -50% 0; rotate: -8deg; }
 
 /* ---------- status icon (also used by the intro legend) ---------- */
 .book .status-icon { flex: none; position: relative; display: inline-block; border: 1.5px solid #2b2420; border-radius: 50%; box-sizing: border-box; }
