@@ -47,7 +47,7 @@ function render({ list, quest }) {
     img.alt = quest.apercu.alt || "";
     // LOCAL PREVIEW ONLY (never runs online): the new mockups, before they are uploaded to Sanity
     if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
-      const m = /gesture/i.test(slug) ? "gesture" : /tactus/i.test(slug) ? "tactus" : "";
+      const m = /gesture/i.test(slug) ? "gesture" : /tactus/i.test(slug) ? "tactus" : /memory/i.test(slug) ? "memory" : "";
       if (m) { img.removeAttribute("srcset"); img.src = `assets/img/quests/preview-${m}-mockup.jpg`; }
     }
   } else img.remove();

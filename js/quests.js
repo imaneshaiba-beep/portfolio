@@ -54,7 +54,7 @@ function buildQuest(q, index) {
     img.alt = q.apercu.alt || "";
     // LOCAL PREVIEW ONLY (never runs online): the new mockups, before they are uploaded to Sanity
     if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
-      const m = /gesture/i.test(q.slug || "") ? "gesture" : /tactus/i.test(q.slug || "") ? "tactus" : "";
+      const m = /gesture/i.test(q.slug || "") ? "gesture" : /tactus/i.test(q.slug || "") ? "tactus" : /memory/i.test(q.slug || "") ? "memory" : "";
       if (m) { img.removeAttribute("srcset"); img.src = `assets/img/quests/preview-${m}-mockup.jpg`; }
     }
     if (index > 3) img.loading = "lazy";
