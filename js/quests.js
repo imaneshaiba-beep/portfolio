@@ -23,6 +23,7 @@ const message = document.querySelector("[data-message]");
 const counter = document.querySelector("[data-count]");
 const btnPrev = document.querySelector("[data-prev]");
 const btnNext = document.querySelector("[data-next]");
+const btnClose = document.querySelector("[data-close]");
 const indexList = document.querySelector("[data-index]");
 const tabsEl = document.querySelector("[data-tabs]");
 const TAB_COLORS = ["#f6d76d", "#f6c3d6", "#dcc3a0", "#bcd6e6"];
@@ -95,34 +96,19 @@ function fitTitle(ctx, str, maxW, maxLines, cap = 150) {
 // ---- collage items: each is a sprite (own canvas, shadow baked in) that can be picked up and moved
 let A = {}; // preloaded scrapbook images
 const BLUE = "#bcd6e6", BLUE_GRID = "rgba(255,255,255,.6)", PINK = "#f08fb8", PAD = 46;
-function sprite(w, h, draw, holo = false) { // draw(ctx, withShadow) paints around the centre (0,0)
+function sprite(w, h, draw) { // draw(ctx, withShadow) paints around the centre (0,0)
   const c = document.createElement("canvas"); c.width = Math.ceil((w + 2 * PAD) * K); c.height = Math.ceil((h + 2 * PAD) * K);
   const go = (cv, sh) => { const x = cv.getContext("2d"); x.scale(K, K); x.translate(cv.width / K / 2, cv.height / K / 2); draw(x, sh); return x; };
   go(c, true);
-  let mask = null; // the sticker's silhouette, used by the holographic shader
-  if (holo) { mask = document.createElement("canvas"); mask.width = c.width; mask.height = c.height; const m = go(mask, false); m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = "source-in"; m.fillStyle = "#fff"; m.fillRect(0, 0, mask.width, mask.height); }
-  return { c, mask, w, h };
+  return { c, w, h };
 }
 const shade = (ctx, on, blur = 18, dy = 8, a = .3) => { if (on) { ctx.shadowColor = `rgba(41,28,18,${a})`; ctx.shadowBlur = blur; ctx.shadowOffsetY = dy; } };
-const mkImg = (im, w, holo) => { if (!im) return null; const h = w * im.naturalHeight / im.naturalWidth; return sprite(w, h, (x, sh) => { shade(x, sh); x.drawImage(im, -w / 2, -h / 2, w, h); }, holo); };
+const mkImg = (im, w) => { if (!im) return null; const h = w * im.naturalHeight / im.naturalWidth; return sprite(w, h, (x, sh) => { shade(x, sh); x.drawImage(im, -w / 2, -h / 2, w, h); }); };
 const mkTape = (w) => { if (!A.tape) return null; const th = w * A.tape.naturalWidth / A.tape.naturalHeight; return sprite(w, th, (x, sh) => { shade(x, sh, 6, 3, .25); x.rotate(Math.PI / 2); x.drawImage(A.tape, -th / 2, -w / 2, th, w); }); };
-const mkNote = (w, h, content) => sprite(w, h, (x, sh) => { // blue graph-paper note with a zig-zag top edge (reference 2)
-  x.translate(-w / 2, -h / 2); shade(x, sh, 22, 12, .28);
-  x.fillStyle = BLUE; x.beginPath(); x.moveTo(0, 14);
-  for (let i = 0; i < w; i += 28) { x.lineTo(i, 0); x.lineTo(i + 14, 0); x.lineTo(i + 14, 14); x.lineTo(Math.min(i + 28, w), 14); }
-  x.lineTo(w, h); x.lineTo(0, h); x.closePath(); x.fill(); x.shadowColor = "transparent";
-  x.save(); x.clip(); x.strokeStyle = BLUE_GRID; x.lineWidth = 1.6;
-  for (let gx = 0; gx < w; gx += 30) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, h); x.stroke(); }
-  for (let gy = 14; gy < h; gy += 30) { x.beginPath(); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke(); }
-  x.restore(); content?.(x);
-});
-const mkStar = (r, color) => sprite(2 * r, 2 * r, (x, sh) => { shade(x, sh, 10, 5, .25); x.fillStyle = color; x.beginPath(); for (let i = 0; i < 16; i++) { const rr = i % 2 ? r * .42 : r, a = i * Math.PI / 8; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); x.fill(); }, true);
-const mkStamp = (w, label) => { const h = w * 1.15; return sprite(w, h, (x, sh) => {
-  shade(x, sh, 10, 6, .25); x.fillStyle = "#f3e4d6"; x.fillRect(-w / 2, -h / 2, w, h); x.shadowColor = "transparent";
-  x.globalCompositeOperation = "destination-out";
-  for (let i = 0; i <= 8; i++) for (const [px, py] of [[-w / 2 + i * w / 8, -h / 2], [-w / 2 + i * w / 8, h / 2], [-w / 2, -h / 2 + i * h / 8], [w / 2, -h / 2 + i * h / 8]]) { x.beginPath(); x.arc(px, py, 6, 0, 6.3); x.fill(); }
-  x.globalCompositeOperation = "source-over"; x.fillStyle = "#e8b9a8"; x.strokeStyle = "#c98f7c"; x.lineWidth = 3; x.fillRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28); x.strokeRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28);
-  text(x, label, 0, w * .16, `${w * .46}px ${F_HAND}`, "#8c4a3c", "center"); }); };
+const mkPaper = (im, w, content) => { // a paper from the home page (kraft, lined, torn beige…) with writing on top
+  if (!im) return null; const h = w * im.naturalHeight / im.naturalWidth;
+  return sprite(w, h, (x, sh) => { shade(x, sh, 14, 8, .28); x.drawImage(im, -w / 2, -h / 2, w, h); x.shadowColor = "transparent"; x.translate(-w / 2, -h / 2); content?.(x, w, h); });
+};
 const mkPrint = (im, w, h) => { const cw = w + 36, ch = h + 36 + 44; return sprite(cw, ch, (x, sh) => { // a polaroid: thicker bottom border
   shade(x, sh, 40, 24, .4); x.fillStyle = "#fff"; x.fillRect(-cw / 2, -ch / 2, cw, ch); x.shadowColor = "transparent";
   if (im) x.drawImage(im, -w / 2, -ch / 2 + 18, w, h);
@@ -140,7 +126,50 @@ function header(ctx, left, right) { // the running header of a diary page: small
 }
 const NO = (q, i) => String(q.ordre ?? i + 1).padStart(2, "0");
 
-function coverLeft(n, pageNo) {
+// ransom-note lettering, like the title of the home page: every letter cut from a different paper
+const CHIPS = ["#c9d98a", "#f2b29b", "#f6d76d", "#f2c3d6", "#9fd1c7", "#fbf7ef", "#e9a07a", "#d9c7a3"];
+const CHIP_FONTS = ['bold {s}px Georgia, "Times New Roman", serif', 'italic bold {s}px Georgia, serif', '{s}px "Arial Black", Impact, sans-serif', `{s}px ${F_TYPE}`, 'bold {s}px "Courier New", monospace'];
+const CHIP_INKS = ["#2b2420", "#2b2420", "#c23b32", "#2b2420", "#fbf7ef", "#1f6f5c"];
+function ransom(ctx, str, x, y, maxW, tile, seed = 3) { // returns the y of the next line
+  let n = seed, rnd = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+  const words = String(str).toUpperCase().split(/\s+/), gap = tile * .07; let cx = x, cy = y;
+  const wordW = (w) => w.length * (tile * .82 + gap);
+  for (const w of words) {
+    if (cx > x && cx + wordW(w) > x + maxW) { cx = x; cy += tile * 1.12; }
+    for (const ch of w) {
+      const cw = tile * (.7 + rnd() * .22), chh = tile * (.92 + rnd() * .16), bg = CHIPS[Math.floor(rnd() * CHIPS.length)];
+      let ink = CHIP_INKS[Math.floor(rnd() * CHIP_INKS.length)]; if (bg === "#fbf7ef" && ink === "#fbf7ef") ink = "#2b2420";
+      ctx.save(); ctx.translate(cx + cw / 2, cy + chh / 2); ctx.rotate((rnd() - .5) * .22);
+      ctx.shadowColor = "rgba(41,28,18,.28)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4; ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.moveTo(-cw / 2 + rnd() * 4, -chh / 2); ctx.lineTo(cw / 2, -chh / 2 + rnd() * 5); ctx.lineTo(cw / 2 - rnd() * 4, chh / 2); ctx.lineTo(-cw / 2, chh / 2 - rnd() * 5); ctx.closePath(); ctx.fill();
+      ctx.shadowColor = "transparent"; ctx.fillStyle = ink; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = CHIP_FONTS[Math.floor(rnd() * CHIP_FONTS.length)].replace("{s}", Math.round(tile * .78)); ctx.fillText(ch, 0, tile * .04); ctx.restore();
+      cx += cw + gap;
+    }
+    cx += tile * .35;
+  }
+  ctx.textBaseline = "alphabetic"; return cy + tile * 1.12;
+}
+function drawIm(ctx, im, x, y, w, rot = 0, shadow = true) { if (!im) return; const h = w * im.naturalHeight / im.naturalWidth; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); if (shadow) shade(ctx, true, 14, 8, .28); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
+
+function emptyPage() { const p = newPage(); return p; } // the bare desk to the left of a closed book
+function coverFront(n) { // cardboard cover, ransom-note title, torn note: the same kit as the home page
+  const p = newPage(), { ctx } = p;
+  ctx.fillStyle = "#c49a6c"; ctx.fillRect(0, 0, PW, PH);
+  for (let i = 0; i < 2600; i++) { ctx.fillStyle = `rgba(${i % 2 ? "80,50,25" : "255,235,200"},${(.025 + (i % 7) * .006).toFixed(3)})`; ctx.fillRect((i * 7919) % PW, (i * 104729) % PH, 2 + (i % 5), 1 + (i % 3)); }
+  ctx.fillStyle = "rgba(60,35,15,.06)"; for (let x = 0; x < PW; x += 9) ctx.fillRect(x, 0, 2, PH);
+  const e = ctx.createLinearGradient(0, 0, 140, 0); e.addColorStop(0, "rgba(41,28,18,.35)"); e.addColorStop(1, "rgba(41,28,18,0)"); ctx.fillStyle = e; ctx.fillRect(0, 0, 140, PH);
+  ctx.strokeStyle = "rgba(60,35,15,.35)"; ctx.lineWidth = 6; ctx.strokeRect(34, 34, PW - 68, PH - 68);
+  drawIm(ctx, A.beige, 500, 370, 760, -.03); // torn paper behind the title
+  let y = ransom(ctx, "Side", 190, 200, 700, 150, 5); ransom(ctx, "quests", 120, y - 10, 780, 150, 11);
+  text(ctx, "SHAIBA IMANE", 500, 840, `26px ${F_TYPE}`, "rgba(43,36,32,.8)", "center", 6);
+  text(ctx, `${t("quests.kicker")}${n}${t("quests.kickerAfter")}`.toUpperCase(), 500, 880, `22px ${F_TYPE}`, "rgba(43,36,32,.7)", "center", 4);
+  drawIm(ctx, A.lined, 330, 1040, 400, -.05); text(ctx, t("quests.open"), 330, 1075, `70px ${F_HAND}`, INK, "center");
+  drawIm(ctx, A.sun, 790, 1010, 190, .1); drawIm(ctx, A.straw, 820, 1190, 120, -.2); drawIm(ctx, A.flower, 170, 1230, 110, .3); drawIm(ctx, A.sparkles, 880, 800, 110, .2);
+  drawIm(ctx, A.tape, 120, 90, 150, -.7); drawIm(ctx, A.tape, 880, 1240, 150, -.75);
+  return p;
+}
+function coverLeft(n, pageNo) { // inside of the cover: the title page
   const p = newPage(), { ctx } = p; paper(ctx, "L");
   header(ctx, "SHAIBA IMANE", `${t("quests.kicker")}${n}${t("quests.kickerAfter")}`.toUpperCase());
   ctx.font = `270px ${F_HAND}`;
@@ -152,15 +181,14 @@ function coverLeft(n, pageNo) {
   for (const line of wrap(ctx, t("quests.noteText"), 780)) { text(ctx, line, 90, y, `54px ${F_HAND}`); y += 66; }
   text(ctx, t("quests.noteSub").toUpperCase(), 90, y + 30, `24px ${F_TYPE}`, MUTED, "left", 3);
   pageNumber(ctx, pageNo, "L");
-  const legend = mkNote(520, 190, (x) => ["done", "in-progress", "next"].forEach((st, i) => { const yy = 70 + i * 44; statusIcon(x, 40, yy - 9, 15, st); text(x, STATUS_LABEL[st], 72, yy, `26px ${F_TYPE}`); }));
-  place(p, item(legend, 350, 1135, -0.02), item(mkTape(130), 350, 1050, 0.12), item(mkStar(78, PINK), 830, 330, .2), item(mkStar(34, YELLOW), 885, 250, -.3));
+  const legend = mkPaper(A.lined, 430, (x, w, h) => ["done", "in-progress", "next"].forEach((st, i) => { const yy = h * (.44 + i * .17); statusIcon(x, 70, yy - 9, 15, st); text(x, STATUS_LABEL[st], 105, yy, `26px ${F_TYPE}`); }));
+  place(p, item(legend, 290, 1090, -0.03), item(mkImg(A.sun, 160), 830, 340, .15), item(mkImg(A.sparkles, 100), 890, 240, -.2), item(mkImg(A.pin, 50), 120, 1010, .3));
   return p;
 }
 function contentsRight(quests, goTo, pageNo) {
   const p = newPage(), { ctx } = p; paper(ctx, "R");
   header(ctx, t("quests.contents").toUpperCase(), "NO. 00");
-  text(ctx, t("quests.contents"), 120, 290, `130px ${F_HAND}`);
-  ctx.save(); ctx.translate(120, 330); ctx.rotate(-0.02); ctx.fillStyle = BRICK; ctx.beginPath(); ctx.roundRect(0, 0, 110, 11, 6); ctx.fill(); ctx.restore();
+  ransom(ctx, t("quests.contents"), 120, 175, 760, 105, 9);
   const top = 400, rowH = Math.min(130, (1030 - top) / Math.max(quests.length, 1));
   quests.forEach((q, i) => {
     const y = top + i * rowH, st = STATUS_LABEL[q.statut] ? q.statut : "in-progress";
@@ -174,7 +202,7 @@ function contentsRight(quests, goTo, pageNo) {
   });
   text(ctx, t("quests.turn"), 300, 1170, `22px ${F_TYPE}`, MUTED, "left", 1); noteArrow(ctx, 640, 1200, 760, 1190, 20);
   pageNumber(ctx, pageNo, "R");
-  place(p, item(mkImg(A.star, 130, true), 810, 1120, .25), item(mkStamp(110, "?"), 190, 1160, -.1));
+  place(p, item(mkImg(A.straw, 120), 830, 1120, .2), item(mkImg(A.gingham, 100), 190, 1170, -.15), item(mkImg(A.plant, 130), 560, 1240, .05));
   return p;
 }
 function questLeft(q, im, idx, pageNo) {
@@ -183,46 +211,43 @@ function questLeft(q, im, idx, pageNo) {
   header(ctx, `SIDE QUEST · ${NO(q, idx)}`, q.titre.toUpperCase().slice(0, 26));
   text(ctx, STATUS_LABEL[st], 740, 1010, `46px ${F_HAND}`, INK, "center"); noteArrow(ctx, 760, 1030, 790, 940, 50);
   pageNumber(ctx, pageNo, "L");
-  const tools = q.outils || [], nh = Math.max(190, 130 + Math.ceil(tools.length / 2) * 50);
-  const toolsNote = mkNote(560, nh, (x) => { text(x, "Tools:", 40, 78, `44px ${F_HAND}`, INK); tools.forEach((tool, i) => text(x, tool, 40 + (i % 2) * 260, 130 + Math.floor(i / 2) * 50, `30px ${F_TYPE}`, INK)); });
+  const tools = q.outils || [];
+  const toolsNote = mkPaper(A.kraft, 440, (x, w, h) => { text(x, "Tools:", w * .16, h * .3, `46px ${F_HAND}`, INK); tools.forEach((tool, i) => text(x, tool, w * .16 + (i % 2) * w * .36, h * .43 + Math.floor(i / 2) * 44, `28px ${F_HAND.replace('"i eat crayons", ', '"i eat crayons", ')}`, INK)); });
   const cx = 500, cy = 560, pw = 800, ph = 640;
   place(p, item(mkImg([A.scrapCream, A.scrapPink, A.scrapGreen][idx % 3], 880), cx + 40, cy + 30, 0.05),
     item(mkPrint(im, pw, ph), cx, cy + 22, -0.022),
     item(mkTape(190), cx - 40, cy - 330, 0.1),
-    item(toolsNote, 390, 1040 + nh / 2 - 100, 0.025), item(mkTape(120), 390, 1042, -0.08),
-    item(mkImg(A.star, 150, true), 790, 880, .25), item(mkStar(54, PINK), 150, 905, -.2));
+    item(toolsNote, 280, 1100, -0.03),
+    item(mkImg(A.straw, 120), 790, 890, .2), item(mkImg(A.sparkles, 110), 880, 720, .2), item(mkImg(A.flower, 120), 120, 900, -.2));
   return p;
 }
-function questRight(q, idx, pageNo) {
+function questRight(q, idx, pageNo) { // clean text page (reference 3): collage on top, then a plain title, an intro line and a bulleted list
   const p = newPage(), { ctx } = p; paper(ctx, "R");
-  const st = STATUS_LABEL[q.statut] ? q.statut : "in-progress";
-  header(ctx, STATUS_LABEL[st].toUpperCase(), `NO. ${NO(q, idx)}`);
-  const { size, lines } = fitTitle(ctx, q.titre, 780, 3, 118);
-  let y = 150 + size * 1.25;
-  for (const line of lines) { text(ctx, line, 115, y, `${size}px ${F_HAND}`); y += size * 1.0; }
-  ctx.save(); ctx.translate(120, y - size * .45); ctx.rotate(-0.025); ctx.fillStyle = BRICK; ctx.beginPath(); ctx.roundRect(0, 0, 120, 11, 6); ctx.fill(); ctx.restore();
-  y += size * .55; statusIcon(ctx, 138, y, 18, st);
-  text(ctx, STATUS_LABEL[st], 172, y + 9, `28px ${F_TYPE}`, INK);
-  y += 85; ctx.font = `33px ${F_TYPE}`;
-  const all = wrap(ctx, q.description, 780), room = Math.max(2, Math.floor((985 - y) / 52)), shown = all.slice(0, room);
-  if (all.length > room) shown[room - 1] = shown[room - 1].replace(/\s*\S*$/, "") + "…";
-  for (const line of shown) { text(ctx, line, 120, y, `33px ${F_TYPE}`); y += 52; }
-  const live = q.lien && st !== "next", full = q.slug ? `quest.html?q=${encodeURIComponent(q.slug)}` : null;
-  if (live && full) { ctx.font = `28px ${F_TYPE}`; const lab = t("quests.full"), lw = ctx.measureText(lab).width; text(ctx, lab, 120, 1250, `28px ${F_TYPE}`); ctx.fillStyle = INK; ctx.fillRect(120, 1258, lw, 3); p.regions.push({ x: 100, y: 1215, w: lw + 40, h: 60, href: full }); }
+  const st = STATUS_LABEL[q.statut] ? q.statut : "in-progress", live = q.lien && st !== "next", full = q.slug ? `quest.html?q=${encodeURIComponent(q.slug)}` : null;
+  text(ctx, `NO. ${NO(q, idx)}`, PW - 110, 130, `24px ${F_TYPE}`, INK, "right", 2);
+  const INK2 = "#2b1a17", SANS = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+  let y = 660; ctx.font = `500 88px ${SANS}`;
+  const title = `${q.titre.toUpperCase()}:`; let size = 88; while (ctx.measureText(title).width > 780 && size > 46) { size -= 4; ctx.font = `500 ${size}px ${SANS}`; }
+  text(ctx, title, 110, y, `500 ${size}px ${SANS}`, INK2); y += 62;
+  ctx.font = `30px ${F_TYPE}`; for (const line of wrap(ctx, q.description, 760).slice(0, 5)) { text(ctx, line, 110, y, `30px ${F_TYPE}`, INK2); y += 46; }
+  y += 22;
+  const bullets = [`${STATUS_LABEL[st]}`, ...(q.outils || []).slice(0, 6).map((tool) => tool)];
+  for (const b of bullets) { text(ctx, "•", 118, y, `30px ${F_TYPE}`, INK2); text(ctx, b, 160, y, `30px ${F_TYPE}`, INK2); y += 44; }
+  if (live && full) { ctx.font = `28px ${F_TYPE}`; const lab = t("quests.full"), lw = ctx.measureText(lab).width; text(ctx, lab, 110, 1250, `28px ${F_TYPE}`); ctx.fillStyle = INK; ctx.fillRect(110, 1258, lw, 3); p.regions.push({ x: 90, y: 1215, w: lw + 40, h: 60, href: full }); }
   pageNumber(ctx, pageNo, "R");
-  if (live || full) { // the call to action is a taped note: tap it to follow the link, or drag it away
-    const label = live ? t("quests.view") : t("quests.full"), nw = 600, nh = 200;
-    const note = mkNote(nw, nh, (x) => { x.font = `62px ${F_HAND}`; wrap(x, label, nw - 80).forEach((l, i) => text(x, l, nw / 2, 100 + i * 66, `62px ${F_HAND}`, INK, "center")); });
-    place(p, item(note, 550, 1110, -0.03, live ? { ext: q.lien } : { href: full }), item(mkTape(130), 550, 1016, 0.06));
+  if (live || full) { // the beige "click here" note of the home page: tap it, or drag it away
+    const label = live ? t("quests.view") : t("quests.full");
+    const note = mkPaper(A.beige, 400, (x, w, h) => { x.font = `54px ${F_HAND}`; wrap(x, label, w - 110).forEach((l, i, arr) => text(x, l, w / 2, h * .56 - (arr.length - 1) * 30 + i * 60, `54px ${F_HAND}`, INK, "center")); });
+    place(p, item(note, 430, 340, -0.04, live ? { ext: q.lien } : { href: full }));
   }
-  place(p, item(mkStar(46, YELLOW), 880, 270, .3));
+  place(p, item(mkImg(A.sun, 150), 800, 300, .15), item(mkImg(A.sparkles, 100), 880, 190, -.2), item(mkImg(A.gingham, 100), 770, 520, .2), item(mkImg(A.pin, 46), 200, 190, .2));
   return p;
 }
 function blankPage() { const p = newPage(); paper(p.ctx, "R"); compose(p); return p; }
 
 // ---------------------------------------------------------------- WebGL: the notebook and the turning sheet
 const H = PH / PW, M = 1.16, N = 40; // page height / width, margin around the book in the canvas, strips in the sheet
-let gl = null, progs = {}, holoBuf = null, quad = null, sheetBuf = null, sheetData = null, blankTex = null;
+let gl = null, progs = {}, quad = null, sheetBuf = null, sheetData = null, blankTex = null;
 
 function compile(vs, fs) {
   const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -242,7 +267,7 @@ function initGL() {
     void main(){ vec4 c = texture(uTex, vUV); float m = 0.0;
       if (uSide > 0.0) { if (uTip > 0.0) m = step(0.0, vX) * (1.0 - smoothstep(uTip - 0.15, uTip + 0.45, vX)); }
       else { if (uTip < 0.0) m = step(vX, 0.0) * smoothstep(uTip - 0.45, uTip + 0.15, vX); }
-      c.rgb *= 1.0 - uAmt * m * 0.5; o = vec4(c.rgb, 1.0); }`);
+      c.rgb *= 1.0 - uAmt * m * 0.5; o = vec4(c.rgb * c.a, c.a); }`);
   progs.sheet = compile(head + `in vec2 aXZ; in float aY; in float aS; in float aPsi; uniform vec2 uScale, uPivot; uniform float uH; out float vS; out float vV; out float vPsi;
     void main(){ float pf = 1.0 / (1.0 - 0.22 * aXZ.y); vec2 p = (vec2(aXZ.x, aY) - vec2(uPivot.x, 0.0)) * pf; gl_Position = vec4(p * uScale, 0.0, 1.0); vS = aS; vV = 0.5 - aY / uH; vPsi = aPsi; }`,
   head + `uniform sampler2D uFront, uBack; in float vS; in float vV; in float vPsi; out vec4 o;
@@ -250,19 +275,6 @@ function initGL() {
       vec4 c = front ? cf : cb; vec2 n = vec2(-sin(vPsi), cos(vPsi)); if (!front) n = -n;
       float l = dot(n, normalize(vec2(-0.45, 0.9))); float shade = 0.8 + 0.24 * l; shade *= mix(0.9, 1.0, smoothstep(0.0, 0.1, vS));
       float spec = pow(max(l, 0.0), 14.0) * 0.07; o = vec4(c.rgb * shade + spec, 1.0); }`);
-  progs.holo = compile(head + `in vec2 aW; in vec2 aUV; uniform vec2 uScale, uPivot; out vec2 vUV; out vec2 vW;
-    void main(){ vUV = aUV; vW = aW; gl_Position = vec4((aW - vec2(uPivot.x, 0.0)) * uScale, 0.0, 1.0); }`,
-  head + `uniform sampler2D uMask; uniform vec2 uMouse; uniform float uTime, uStr; in vec2 vUV; in vec2 vW; out vec4 o;
-    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    vec3 rainbow(float t){ return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67))); }
-    void main(){ float a = texture(uMask, vUV).a; if (a < 0.01) { o = vec4(0.0); return; }
-      vec2 d = vW - uMouse; float r = length(d); float glow = exp(-r * 3.2);
-      float t = dot(vW, vec2(1.15, 0.7)) + uTime * 0.05 + r * 0.9 + 0.12 * sin(vW.x * 18.0 + vW.y * 11.0);
-      float al = a * uStr * (0.34 + 0.36 * glow);
-      float g = hash(floor(vW * 320.0) + floor(uTime * 9.0)); float sp = smoothstep(0.988, 1.0, g) * (0.25 + glow) * a * uStr;
-      float band = smoothstep(0.05, 0.0, abs(fract(dot(vW, vec2(0.9, 0.5)) * 2.0 - uMouse.x * 0.7) - 0.5)) * 0.22 * a * uStr;
-      o = vec4(rainbow(t) * al + vec3(sp + band), al + sp * 0.6 + band * 0.5); }`);
-  holoBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, holoBuf); gl.bufferData(gl.ARRAY_BUFFER, 16 * 4, gl.DYNAMIC_DRAW);
   // unit quad for the two static pages
   quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
@@ -285,11 +297,11 @@ function updateTexture(j) { gl.bindTexture(gl.TEXTURE_2D, textures[j]); gl.texIm
 
 // ---------------------------------------------------------------- state
 let pages = [], textures = [], quests = [];
-let mouse = [9, 9], hover = false, holoLive = false;
+let pagesAll = [], texAll = []; // [bare desk, cover, title page, contents, quest pages…]; `pages`/`textures` are the view for the current mode (phones skip the desk page)
+const applyView = () => { pages = single ? pagesAll.slice(1) : pagesAll; textures = single ? texAll.slice(1) : texAll; };
 const dirtyPages = new Set();
 let single = false, pos = 0, dirty = true, scheduled = false, anim = null, drag = null, wheelTimer = 0, interacted = false;
 const nPos = () => single ? pages.length : pages.length / 2;
-const pageToPos = (j) => single ? j : Math.floor(j / 2);
 const split = (p) => { const n = nPos(); return p >= n - 1 ? { k: n - 2, t: 1 } : { k: Math.floor(p), t: p - Math.floor(p) }; };
 
 function sheetGeometry(t) { // the page is a strip hinged on the spine; its outer edge leads the turn so it curls
@@ -333,30 +345,8 @@ function draw() {
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, front); gl.uniform1i(pr.u.uFront, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, back); gl.uniform1i(pr.u.uBack, 1);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, (N + 1) * 2);
-  // holographic shimmer on the stickers, only while the spread is at rest
-  const strength = 1 - Math.min(1, Math.min(tt, 1 - tt) / 0.05); holoLive = strength > 0.01;
-  if (holoLive) drawHolo(strength, scale, pivot);
 }
 function visiblePages() { const s = Math.round(pos); return single ? [{ pg: pages[s], j: s, side: "R" }] : [{ pg: pages[2 * s], j: 2 * s, side: "L" }, { pg: pages[2 * s + 1], j: 2 * s + 1, side: "R" }]; }
-function drawHolo(strength, scale, pivot) {
-  const pr = progs.holo; gl.useProgram(pr.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  gl.bindBuffer(gl.ARRAY_BUFFER, holoBuf);
-  const aW = gl.getAttribLocation(pr.p, "aW"), aUV = gl.getAttribLocation(pr.p, "aUV");
-  gl.enableVertexAttribArray(aW); gl.vertexAttribPointer(aW, 2, gl.FLOAT, false, 16, 0); gl.enableVertexAttribArray(aUV); gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 16, 8);
-  gl.uniform2fv(pr.u.uScale, scale); gl.uniform2fv(pr.u.uPivot, pivot); gl.uniform2fv(pr.u.uMouse, mouse); gl.uniform1f(pr.u.uTime, performance.now() / 1000); gl.uniform1f(pr.u.uStr, strength * (hover ? 1 : 0.55)); gl.uniform1i(pr.u.uMask, 0);
-  const verts = new Float32Array(16);
-  for (const { pg, side } of visiblePages()) for (const it of pg?.items || []) {
-    if (!it.sp.mask) continue;
-    it.sp.maskTex ||= makeTexture(it.sp.mask);
-    const sw = it.sp.c.width / K / 2 * it.s, sh = it.sp.c.height / K / 2 * it.s, c = Math.cos(it.rot), sn = Math.sin(it.rot);
-    [[-sw, -sh, 0, 0], [sw, -sh, 1, 0], [-sw, sh, 0, 1], [sw, sh, 1, 1]].forEach(([lx, ly, u, v], i) => {
-      const px = it.x + lx * c - ly * sn, py = it.y + lx * sn + ly * c;
-      verts.set([side === "L" ? px / PW - 1 : px / PW, (0.5 - py / PH) * H, u, v], i * 4);
-    });
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, verts); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, it.sp.maskTex); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  }
-  gl.disable(gl.BLEND);
-}
 function schedule() { dirty = true; if (!scheduled) { scheduled = true; requestAnimationFrame(frame); } }
 function frame(now) {
   scheduled = false;
@@ -367,7 +357,7 @@ function frame(now) {
   }
   for (const j of dirtyPages) { compose(pages[j]); updateTexture(j); } dirtyPages.clear();
   draw(); dirty = false; updateUI();
-  if (anim || (hover && holoLive)) schedule();
+  if (anim) schedule();
 }
 function animateTo(to, dur, done, silent) {
   to = Math.max(0, Math.min(nPos() - 1, to));
@@ -378,18 +368,20 @@ function animateTo(to, dur, done, silent) {
 }
 const goPos = (to) => { interacted = true; hint.classList.add("is-gone"); animateTo(to); };
 const next = () => goPos(Math.floor(pos + 1e-3) + 1), prev = () => goPos(Math.ceil(pos - 1e-3) - 1);
-const goToPage = (j) => goPos(pageToPos(j));
+const goToPage = (jAll) => goPos(single ? Math.max(0, jAll - 1) : Math.floor(jAll / 2)); // jAll: index in the full page list
 
 function updateUI() {
-  const n = nPos(), cur = Math.round(pos);
-  counter.textContent = `${String(cur + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
-  tabsEl.querySelectorAll(".cn__tab").forEach((b, i) => b.classList.toggle("is-active", !single && cur === i + 1));
+  const n = nPos(), cur = Math.round(pos), open = single ? 1 : Math.max(0, Math.min(1, pos));
+  counter.textContent = `${String(cur).padStart(2, "0")} / ${String(n - 1).padStart(2, "0")}`;
+  root.style.setProperty("--open", open.toFixed(3)); root.classList.toggle("is-closed", pos < 0.5);
+  btnClose.setAttribute("aria-label", pos < 0.5 ? t("quests.openBook") : t("quests.closeBook")); btnClose.querySelector("span").textContent = pos < 0.5 ? "▭" : "✕";
+  tabsEl.querySelectorAll(".cn__tab").forEach((b, i) => b.classList.toggle("is-active", !single && cur === i + 2));
   btnPrev.disabled = pos <= 0.001; btnNext.disabled = pos >= n - 1 - 0.001;
 }
 
 // ---------------------------------------------------------------- layout
 function layout() {
-  const vw = innerWidth, vh = innerHeight, wasSingle = single, cur = single ? Math.round(pos) : 2 * Math.round(pos);
+  const vw = innerWidth, vh = innerHeight, wasSingle = single, curAll = single ? Math.round(pos) + 1 : 2 * Math.round(pos) + 1;
   single = vw < 760 || vw / vh < 0.95;
   const a = single ? 0.75 : 1.5, availH = Math.max(260, vh - (vw < 640 ? 250 : 262));
   const bh = Math.min(availH, (vw * (single ? 0.9 : 0.95)) / a), bw = bh * a;
@@ -399,7 +391,7 @@ function layout() {
   root.style.setProperty("--sx", "0px");
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(bw * M * dpr); canvas.height = Math.round(bh * M * dpr);
-  if (pages.length && wasSingle !== single) pos = pageToPos(cur);
+  if (pagesAll.length) { applyView(); if (wasSingle !== single) pos = single ? Math.max(0, curAll - 1) : Math.floor(curAll / 2); }
   schedule();
 }
 
@@ -425,9 +417,6 @@ function itemAtPoint(hit) { // topmost collage item under the pointer (items are
   return null;
 }
 const atRest = () => !anim && Math.abs(pos - Math.round(pos)) < 1e-3;
-function trackMouse(e) { const r = book.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height; mouse = [single ? px : px * 2 - 1, (0.5 - py) * H]; if (!hover) { hover = true; schedule(); } }
-canvas.addEventListener("pointerleave", () => { hover = false; mouse = [9, 9]; schedule(); });
-
 canvas.addEventListener("pointerdown", (e) => {
   if (e.button > 0 || e.target !== canvas) return;
   const hit = pageAt(e.clientX, e.clientY); if (!hit) return;
@@ -443,10 +432,9 @@ canvas.addEventListener("pointerdown", (e) => {
   canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener("pointermove", (e) => {
-  trackMouse(e);
   if (!drag) {
     const hit = pageAt(e.clientX, e.clientY), it = hit && atRest() ? itemAtPoint(hit) : null;
-    canvas.classList.toggle("is-item", !!it); canvas.classList.toggle("is-link", !!(it?.action || regionAt(hit)));
+    canvas.classList.toggle("is-item", !!it); canvas.classList.toggle("is-link", !!(it?.action || regionAt(hit) || (pos < 0.001 && hit && hit.px >= 0.5)));
     return;
   }
   if (e.pointerId !== drag.id) return;
@@ -495,6 +483,7 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "Home") { e.preventDefault(); goPos(0); }
   else if (e.key === "End") { e.preventDefault(); goPos(nPos() - 1); }
 });
+btnClose.addEventListener("click", () => goPos(pos < 0.5 ? 1 : 0));
 btnNext.addEventListener("click", next); btnPrev.addEventListener("click", prev);
 let resizeTimer; window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 120); });
 
@@ -527,15 +516,16 @@ async function load() {
     buildIndex();
     if (!initGL()) { root.classList.add("is-nogl"); status.textContent = ""; return; } // no WebGL: the HTML list is the page
     await Promise.all([document.fonts.load(`40px "i eat crayons"`), document.fonts.load(`30px "Tox Typewriter"`), document.fonts.ready]);
-    A = { tape: await loadImage("assets/img/quests/tape-kraft-5.webp"), star: await loadImage("assets/img/quests/star-chrome-l.webp"), scrapCream: await loadImage("assets/img/quests/scrap-cream.webp"), scrapPink: await loadImage("assets/img/quests/scrap-pink.webp"), scrapGreen: await loadImage("assets/img/quests/scrap-green.webp") };
+    const L = loadImage, h = (n) => L(`assets/img/home/${n}.webp`), qd = (n) => L(`assets/img/quests/${n}.webp`);
+    const [tape, scrapCream, scrapPink, scrapGreen, beige, lined, kraft, straw, flower, gingham, sun, sparkles, plant, pin] = await Promise.all([h("tape-kraft"), qd("scrap-cream"), qd("scrap-pink"), qd("scrap-green"), h("paper-note-click-here"), h("paper-lined-skills"), h("paper-kraft-intro"), h("button-strawberry-gingham"), h("button-flower-frosted"), h("button-gingham-blue"), h("sticker-sun"), h("sticker-sparkles"), h("sticker-plant-flowers"), h("pushpin-wood")]);
+    A = { tape, scrapCream, scrapPink, scrapGreen, beige, lined, kraft, straw, flower, gingham, sun, sparkles, plant, pin };
     const imgs = await Promise.all(quests.map((q) => q.apercu?.url && q.statut !== "next" ? loadImage(q.apercu.ext === "gif" ? q.apercu.url : imageUrl(q.apercu, { width: 900, height: 720 })) : null));
-    const n = quests.length, built = [coverLeft(n, 1), contentsRight(quests, (i) => 2 + 2 * i, 2)];
+    const n = quests.length, built = [emptyPage(), coverFront(n), coverLeft(n, 1), contentsRight(quests, (i) => 4 + 2 * i, 2)];
     quests.forEach((q, i) => { built.push(questLeft(q, imgs[i], i, 3 + 2 * i), questRight(q, i, 4 + 2 * i)); });
-    built.forEach(compose); pages = built; textures = built.map((p) => makeTexture(p.c));
+    built.forEach(compose); pagesAll = built; texAll = built.map((p) => makeTexture(p.c)); applyView();
     blankTex = makeTexture(blankPage().c);
-    tabsEl.replaceChildren(...quests.map((q, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "cn__tab"; b.textContent = NO(q, i); b.style.setProperty("--tab", TAB_COLORS[i % TAB_COLORS.length]); b.setAttribute("aria-label", q.titre); b.addEventListener("click", () => goPos(1 + i)); return b; }));
+    tabsEl.replaceChildren(...quests.map((q, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "cn__tab"; b.textContent = NO(q, i); b.style.setProperty("--tab", TAB_COLORS[i % TAB_COLORS.length]); b.setAttribute("aria-label", q.titre); b.addEventListener("click", () => goPos(2 + i)); return b; }));
     status.textContent = ""; layout(); updateUI(); root.classList.add("is-ready");
-    if (!reduceMotion) setTimeout(() => { if (!interacted && !anim) animateTo(0.1, 750, () => { if (!interacted) animateTo(0, 800, null, true); }, true); }, 1400); // a small peek: "this turns"
   } catch (err) {
     console.error("[quests] failed:", err);
     showMessage(t("quests.errorTitle"), t("works.checkConnection"), true); status.textContent = t("quests.error");
