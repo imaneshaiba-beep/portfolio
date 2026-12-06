@@ -263,3 +263,23 @@
 
 /* detail page: everything 10 % larger */
 .quest-detail { zoom: 1.1; }
+
+/* ---------- dark mode of the quests pages: black page, grey dots (paper stays paper) ---------- */
+.page-quests {
+  --color-page-bg: #0b0a09;
+  --color-ink: #f6f1e7;
+  --color-ink-a85: rgb(246 241 231 / .85);
+  --color-ink-a55: rgb(246 241 231 / .55);
+  --color-ink-muted: rgb(246 241 231 / .72);
+  --color-ink-a25: rgb(246 241 231 / .25);
+  --color-ink-a12: rgb(246 241 231 / .12);
+  --color-ink-a08: rgb(246 241 231 / .08);
+  background: #0b0a09 radial-gradient(circle, #6f6c68 1.7px, transparent 2.3px) 0 0 / 2.1rem 2.1rem;
+  color: var(--color-ink);
+}
+/* everything that is a sheet of paper keeps the dark ink */
+.page-quests :is(.polaroid__card, .board__note, .board__message, .polaroid--loading, .quest-detail__polaroid, .quest-detail__content blockquote, .quest-detail__shot figure, .tape-links, .polaroid__label, .polaroid__number) {
+  --color-ink: #2b2420; --color-ink-a85: rgb(43 36 32 / .85); --color-ink-a55: rgb(43 36 32 / .55); --color-ink-muted: rgb(43 36 32 / .72); --color-ink-a25: rgb(43 36 32 / .25); --color-ink-a12: rgb(43 36 32 / .12); --color-ink-a08: rgb(43 36 32 / .08);
+  color: var(--color-ink);
+}
+.page-quests .quest-detail__content code { background: var(--color-ink-a12); }
