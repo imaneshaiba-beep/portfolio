@@ -231,12 +231,13 @@
   .pg--text .body { gap: calc(var(--t) * 3); margin-top: calc(var(--t) * 5); }
 }
 
-/* ---------- large screens: text column clear of the tape, description lower on the page ---------- */
+/* ---------- large screens: the text page is aligned on the photo page ----------
+   one left edge (clear of the tape) · top line level with the "Quest" label · link level with the bottom of the print */
 @media (min-width: 60.01rem) {
-  .pg--text { padding-left: calc(var(--u) * 46); padding-right: calc(var(--u) * 22); }
-  .pg--text .body { margin-top: calc(var(--u) * 120); }
+  .pg--text { bottom: calc(var(--u) * 123.5); padding: calc(var(--u) * 23) calc(var(--u) * 22) 0 calc(var(--u) * 46); }
+  .pg--text .body { margin-top: auto; max-width: calc(var(--u) * 208); }
+  .pg--text .line { gap: 0; }
+  .pg--text .line .status-icon { display: none; }   /* the status is already written above the title */
+  .pg--text .tools, .pg--text .links { padding-left: 0; }
+  .pg--text .sticker { bottom: calc(var(--u) * -97.5); }
 }
-/* shorter laptop screens: a little higher, so the dock does not cover the link */
-@media (min-width: 60.01rem) and (max-height: 52rem) { .pg--text .body { margin-top: calc(var(--u) * 86); } }
-/* longer lines: the description spans the page, up to just before the rings */
-@media (min-width: 60.01rem) { .pg--text .body { max-width: calc(var(--u) * 208); } }
