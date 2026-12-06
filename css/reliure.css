@@ -1,20 +1,10 @@
 /* Quests — DA 5 "reliure": an open ring binder (white pages, silver rings) you can drag through.
    The binder is drawn on the 591 × 417.55 grid of the reference photo: 1u = one reference pixel (see js/reliure.js). */
 
-/* ---------- black page, pale text; the paper keeps its dark ink ---------- */
-.page-binder {
-  --color-page-bg: #000;
-  --color-ink: #f6f1e7; --color-ink-a85: rgb(246 241 231 / .85); --color-ink-a55: rgb(246 241 231 / .55); --color-ink-muted: rgb(246 241 231 / .72);
-  --color-ink-a25: rgb(246 241 231 / .25); --color-ink-a12: rgb(246 241 231 / .12); --color-ink-a08: rgb(246 241 231 / .08);
-  background: #000; color: var(--color-ink); height: var(--vh); overflow: hidden; overscroll-behavior: none;
-}
+/* ---------- the page keeps the bullet-journal background of the site ---------- */
+.page-binder { height: var(--vh); overflow: hidden; overscroll-behavior: none; }
 .page-binder .ui-home-corner { display: none; }
 .page-binder .page-header { position: relative; z-index: 6; }
-.page-binder :is(.tape-links, .book) {
-  --color-ink: #2b2420; --color-ink-a85: rgb(43 36 32 / .85); --color-ink-a55: rgb(43 36 32 / .55); --color-ink-muted: rgb(43 36 32 / .72);
-  --color-ink-a25: rgb(43 36 32 / .25); --color-ink-a12: rgb(43 36 32 / .12); --color-ink-a08: rgb(43 36 32 / .08); color: #2b2420;
-}
-
 .binder-stage { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: clamp(3.5rem, 8vh, 4.5rem) 0 clamp(11rem, 22vh, 12.5rem); gap: 1.1rem; }
 .binder-stage .works__status:not(:empty) { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: var(--color-ink-muted); font-family: var(--font-handwritten); font-size: 1.6rem; margin: 0; width: auto; height: auto; clip: auto; overflow: visible; }
 
@@ -25,8 +15,8 @@
   position: relative; width: calc(var(--u) * 591); height: var(--ph); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; outline: none;
 }
 .book.is-dragging { cursor: grabbing; }
-.book:focus-visible { outline: 2px solid #f6f1e7; outline-offset: 10px; }
-.book__pages { position: absolute; inset: 0; perspective: calc(var(--ph) * 3.4); perspective-origin: 50% 40%; transform-style: preserve-3d; }
+.book:focus-visible { outline: 2px solid var(--color-brick); outline-offset: 10px; }
+.book__pages { position: absolute; inset: 0; filter: drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 18) rgb(41 28 18 / .28)); perspective: calc(var(--ph) * 3.4); perspective-origin: 50% 40%; transform-style: preserve-3d; }
 
 .page, .sheet { position: absolute; top: 0; height: 100%; width: calc(var(--u) * 293); }
 .page--left { left: calc(var(--u) * 5); }
@@ -118,7 +108,7 @@
 .book__nav { display: flex; align-items: center; gap: 1.1rem; z-index: 6; }
 .book__nav[hidden] { display: none; }
 .book__btn { width: 2.4rem; height: 2.4rem; border: 1.5px solid var(--color-ink); border-radius: 50%; background: transparent; color: var(--color-ink); font: 1.1rem/1 var(--font-body); cursor: pointer; transition: background-color .2s ease, color .2s ease, opacity .2s ease; }
-.book__btn:hover:not(:disabled), .book__btn:focus-visible { background: var(--color-ink); color: #000; }
+.book__btn:hover:not(:disabled), .book__btn:focus-visible { background: var(--color-ink); color: var(--color-page-bg); }
 .book__btn:disabled { opacity: .3; cursor: default; }
 .book__count { margin: 0; min-width: 4.5rem; text-align: center; font-size: .875rem; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
 
