@@ -15,12 +15,12 @@
   --color-ink-a25: rgb(43 36 32 / .25); --color-ink-a12: rgb(43 36 32 / .12); --color-ink-a08: rgb(43 36 32 / .08); color: #2b2420;
 }
 
-.binder-stage { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: clamp(3.5rem, 9vh, 5rem) 0 clamp(9rem, 20vh, 11rem); gap: 1.1rem; }
+.binder-stage { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: clamp(3.5rem, 8vh, 4.5rem) 0 clamp(11rem, 22vh, 12.5rem); gap: 1.1rem; }
 .binder-stage .works__status:not(:empty) { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: var(--color-ink-muted); font-family: var(--font-handwritten); font-size: 1.6rem; margin: 0; width: auto; height: auto; clip: auto; overflow: visible; }
 
 /* ---------- the book ---------- */
 .book {
-  --ph: min(calc(var(--vh) - 17rem), calc(92vw / 1.416));
+  --ph: min(calc(var(--vh) - 21rem), calc(92vw / 1.416));
   --u: calc(var(--ph) / 417.55);
   position: relative; width: calc(var(--u) * 591); height: var(--ph); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; outline: none;
 }
@@ -68,7 +68,7 @@
 /* photo page */
 .pg--photo .label { left: 50%; top: calc(var(--u) * 20); translate: -50% 0; padding: calc(var(--u) * 5) calc(var(--u) * 16); background: rgb(232 222 196 / .92); box-shadow: 0 1px 2px rgb(41 28 18 / .15); font-size: calc(var(--u) * 11); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; rotate: -1deg; }
 .pg--photo .shot { left: calc(var(--u) * 24); top: calc(var(--u) * 62); width: calc(var(--u) * 252); margin: 0; padding: calc(var(--u) * 9) calc(var(--u) * 9) calc(var(--u) * 38); background: #fff; rotate: -2.2deg; box-shadow: 0 calc(var(--u) * 7) calc(var(--u) * 16) rgb(41 28 18 / .22), 0 1px 2px rgb(41 28 18 / .15); }
-.pg--photo .shot img { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; background: #e9e6df; -webkit-user-drag: none; pointer-events: none; }
+.pg--photo .shot img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; background: #e9e6df; -webkit-user-drag: none; pointer-events: none; }
 .pg--photo .shot .soon { display: grid; place-items: center; aspect-ratio: 5 / 4; background: #ece8df; font-family: var(--font-handwritten); font-size: calc(var(--u) * 22); color: var(--color-ink-muted); }
 .pg--photo .shot .tape { left: 50%; top: calc(var(--u) * -17); translate: -50% 0; rotate: 90deg; width: calc(var(--u) * 52); }
 .pg--photo .shot .pin { left: calc(var(--u) * -5); top: calc(var(--u) * -14); background-image: url("../assets/img/quests/pin-wood-1.webp"); rotate: -10deg; }
@@ -123,5 +123,5 @@
 .book__count { margin: 0; min-width: 4.5rem; text-align: center; font-size: .875rem; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
 
 .ui-legal-corner { position: fixed; right: var(--edge); bottom: clamp(1rem, 3.33vh, 2.25rem); z-index: 55; margin: 0; }
-@media (max-width: 52rem) { .book { --ph: min(calc(var(--vh) - 19rem), calc(94vw / 1.416)); } }
+@media (max-width: 52rem) { .book { --ph: min(calc(var(--vh) - 23rem), calc(94vw / 1.416)); } }
 @media (prefers-reduced-motion: reduce) { .book__btn { transition: none; } }
