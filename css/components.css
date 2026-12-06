@@ -199,7 +199,7 @@
 
 /* ---------- FR · EN switch (js/i18n.js), bottom left next to the sound button ---------- */
 .ui-lang {
-  position: fixed; left: calc(var(--edge) + 6.6rem); bottom: clamp(1rem, 3.33vh, 2.25rem); z-index: 55;
+  position: fixed; left: calc(var(--edge) + 10.5rem); bottom: clamp(1rem, 3.33vh, 2.25rem); z-index: 55;
   display: inline-flex; align-items: center; gap: .15rem; font-size: .875rem; color: var(--color-ink);
 }
 .ui-lang button { padding: .3rem .55rem; border: 0; border-radius: 999px; background: none; font: inherit; color: inherit; letter-spacing: .04em; }
