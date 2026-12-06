@@ -47,6 +47,7 @@
   touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
 }
 .cn__canvas.is-dragging { cursor: grabbing; }
+.cn__canvas.is-item { cursor: grab; }
 .cn__canvas.is-link { cursor: pointer; }
 .cn.is-single .cn__canvas { left: calc(50% + var(--sx, 0px)); }
 

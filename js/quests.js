@@ -28,15 +28,23 @@ const tabsEl = document.querySelector("[data-tabs]");
 const TAB_COLORS = ["#f6d76d", "#f6c3d6", "#dcc3a0", "#bcd6e6"];
 
 // ---------------------------------------------------------------- page drawing (2D canvas)
-const PW = 1000, PH = 1333, TEX_W = 1100, TEX_H = Math.round(TEX_W * PH / PW);   // logical page, texture size
+const PW = 1000, PH = 1333, TEX_W = 1000, TEX_H = 1333, K = TEX_W / PW;   // logical page, texture size
 const F_HAND = '"i eat crayons", "Comic Sans MS", cursive';
 const F_TYPE = '"Tox Typewriter", "Special Elite", "Courier New", monospace';
 const INK = "#2b2420", MUTED = "rgba(43,36,32,.72)", PAPER = "#fbf7ef", BRICK = "#c23b32", YELLOW = "#f6d76d";
 
-function newPage() {
+function newPage() { // `base` = paper + fixed text; `c` = base + the loose collage items (what the GPU sees)
+  const base = document.createElement("canvas"); base.width = TEX_W; base.height = TEX_H;
+  const ctx = base.getContext("2d"); ctx.scale(K, K);
   const c = document.createElement("canvas"); c.width = TEX_W; c.height = TEX_H;
-  const ctx = c.getContext("2d"); ctx.scale(TEX_W / PW, TEX_W / PW);
-  return { c, ctx, regions: [] };
+  return { base, ctx, c, cctx: c.getContext("2d"), regions: [], items: [] };
+}
+function compose(p) { // paint the loose items over the base, in stacking order
+  const x = p.cctx; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, TEX_W, TEX_H); x.drawImage(p.base, 0, 0); x.setTransform(K, 0, 0, K, 0, 0);
+  for (const it of p.items) {
+    x.save(); x.translate(it.x, it.y); x.rotate(it.rot); x.scale(it.s, it.s);
+    x.drawImage(it.sp.c, -it.sp.c.width / K / 2, -it.sp.c.height / K / 2, it.sp.c.width / K, it.sp.c.height / K); x.restore();
+  }
 }
 function paper(ctx, side) { // cream sheet, bullet-journal dots, shading towards the spine
   ctx.fillStyle = PAPER; ctx.fillRect(0, 0, PW, PH);
@@ -84,52 +92,49 @@ function fitTitle(ctx, str, maxW, maxLines, cap = 150) {
   ctx.font = `66px ${F_HAND}`; return { size: 66, lines: wrap(ctx, str, maxW).slice(0, maxLines) };
 }
 
-// ---- collage helpers (the reference notebooks: tape, polaroids, torn graph paper, stamps, stickers, hand notes)
+// ---- collage items: each is a sprite (own canvas, shadow baked in) that can be picked up and moved
 let A = {}; // preloaded scrapbook images
-const BLUE = "#bcd6e6", BLUE_GRID = "rgba(255,255,255,.6)", PINK = "#f08fb8";
-function img(ctx, im, x, y, w, rot = 0, shadow = true) { // draw an image by its centre, with a soft paper shadow
-  if (!im) return; const h = w * im.naturalHeight / im.naturalWidth;
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-  if (shadow) { ctx.shadowColor = "rgba(41,28,18,.28)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8; }
-  ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+const BLUE = "#bcd6e6", BLUE_GRID = "rgba(255,255,255,.6)", PINK = "#f08fb8", PAD = 46;
+function sprite(w, h, draw, holo = false) { // draw(ctx, withShadow) paints around the centre (0,0)
+  const c = document.createElement("canvas"); c.width = Math.ceil((w + 2 * PAD) * K); c.height = Math.ceil((h + 2 * PAD) * K);
+  const go = (cv, sh) => { const x = cv.getContext("2d"); x.scale(K, K); x.translate(cv.width / K / 2, cv.height / K / 2); draw(x, sh); return x; };
+  go(c, true);
+  let mask = null; // the sticker's silhouette, used by the holographic shader
+  if (holo) { mask = document.createElement("canvas"); mask.width = c.width; mask.height = c.height; const m = go(mask, false); m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = "source-in"; m.fillStyle = "#fff"; m.fillRect(0, 0, mask.width, mask.height); }
+  return { c, mask, w, h };
 }
-function tape(ctx, x, y, w, rot) { // a strip of kraft tape lying across a corner (the asset is vertical: turn it)
-  if (!A.tape) return; const h = w * A.tape.naturalWidth / A.tape.naturalHeight; // strip thickness
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot + Math.PI / 2); ctx.shadowColor = "rgba(41,28,18,.25)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
-  ctx.drawImage(A.tape, -h / 2, -w / 2, h, w); ctx.restore();
-}
-function tornNote(ctx, x, y, w, h, rot) { // blue graph-paper note with a zig-zag top edge (reference 2)
-  ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot); ctx.translate(-w / 2, -h / 2);
-  ctx.shadowColor = "rgba(41,28,18,.28)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 12;
-  ctx.fillStyle = BLUE; ctx.beginPath(); ctx.moveTo(0, 14);
-  for (let i = 0; i < w; i += 28) { ctx.lineTo(i, 0); ctx.lineTo(i + 14, 0); ctx.lineTo(i + 14, 14); ctx.lineTo(Math.min(i + 28, w), 14); }
-  ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); ctx.shadowColor = "transparent";
-  ctx.clip(); ctx.strokeStyle = BLUE_GRID; ctx.lineWidth = 1.6;
-  for (let gx = 0; gx < w; gx += 30) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
-  for (let gy = 14; gy < h; gy += 30) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
-  ctx.restore();
-}
-function starburst(ctx, x, y, r, rot, color = PINK) { // hand-cut sticker star
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = color; ctx.shadowColor = "rgba(41,28,18,.25)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
-  ctx.beginPath(); for (let i = 0; i < 16; i++) { const rr = i % 2 ? r * .42 : r, a = i * Math.PI / 8; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-  ctx.closePath(); ctx.fill(); ctx.restore();
-}
-function stamp(ctx, x, y, w, label, rot) { // postage stamp with perforated edges
-  const h = w * 1.15; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.shadowColor = "rgba(41,28,18,.25)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 6;
-  ctx.fillStyle = "#f3e4d6"; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.shadowColor = "transparent";
-  ctx.globalCompositeOperation = "destination-out"; // perforations
-  for (let i = 0; i <= 8; i++) for (const [px, py] of [[-w / 2 + i * w / 8, -h / 2], [-w / 2 + i * w / 8, h / 2], [-w / 2, -h / 2 + i * h / 8], [w / 2, -h / 2 + i * h / 8]]) { ctx.beginPath(); ctx.arc(px, py, 6, 0, 6.3); ctx.fill(); }
-  ctx.globalCompositeOperation = "source-over";
-  ctx.strokeStyle = "#c98f7c"; ctx.lineWidth = 3; ctx.strokeRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28);
-  ctx.fillStyle = "#e8b9a8"; ctx.fillRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28);
-  text(ctx, label, 0, 20, `${w * .46}px ${F_HAND}`, "#8c4a3c", "center"); ctx.restore();
-}
+const shade = (ctx, on, blur = 18, dy = 8, a = .3) => { if (on) { ctx.shadowColor = `rgba(41,28,18,${a})`; ctx.shadowBlur = blur; ctx.shadowOffsetY = dy; } };
+const mkImg = (im, w, holo) => { if (!im) return null; const h = w * im.naturalHeight / im.naturalWidth; return sprite(w, h, (x, sh) => { shade(x, sh); x.drawImage(im, -w / 2, -h / 2, w, h); }, holo); };
+const mkTape = (w) => { if (!A.tape) return null; const th = w * A.tape.naturalWidth / A.tape.naturalHeight; return sprite(w, th, (x, sh) => { shade(x, sh, 6, 3, .25); x.rotate(Math.PI / 2); x.drawImage(A.tape, -th / 2, -w / 2, th, w); }); };
+const mkNote = (w, h, content) => sprite(w, h, (x, sh) => { // blue graph-paper note with a zig-zag top edge (reference 2)
+  x.translate(-w / 2, -h / 2); shade(x, sh, 22, 12, .28);
+  x.fillStyle = BLUE; x.beginPath(); x.moveTo(0, 14);
+  for (let i = 0; i < w; i += 28) { x.lineTo(i, 0); x.lineTo(i + 14, 0); x.lineTo(i + 14, 14); x.lineTo(Math.min(i + 28, w), 14); }
+  x.lineTo(w, h); x.lineTo(0, h); x.closePath(); x.fill(); x.shadowColor = "transparent";
+  x.save(); x.clip(); x.strokeStyle = BLUE_GRID; x.lineWidth = 1.6;
+  for (let gx = 0; gx < w; gx += 30) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, h); x.stroke(); }
+  for (let gy = 14; gy < h; gy += 30) { x.beginPath(); x.moveTo(0, gy); x.lineTo(w, gy); x.stroke(); }
+  x.restore(); content?.(x);
+});
+const mkStar = (r, color) => sprite(2 * r, 2 * r, (x, sh) => { shade(x, sh, 10, 5, .25); x.fillStyle = color; x.beginPath(); for (let i = 0; i < 16; i++) { const rr = i % 2 ? r * .42 : r, a = i * Math.PI / 8; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); x.fill(); }, true);
+const mkStamp = (w, label) => { const h = w * 1.15; return sprite(w, h, (x, sh) => {
+  shade(x, sh, 10, 6, .25); x.fillStyle = "#f3e4d6"; x.fillRect(-w / 2, -h / 2, w, h); x.shadowColor = "transparent";
+  x.globalCompositeOperation = "destination-out";
+  for (let i = 0; i <= 8; i++) for (const [px, py] of [[-w / 2 + i * w / 8, -h / 2], [-w / 2 + i * w / 8, h / 2], [-w / 2, -h / 2 + i * h / 8], [w / 2, -h / 2 + i * h / 8]]) { x.beginPath(); x.arc(px, py, 6, 0, 6.3); x.fill(); }
+  x.globalCompositeOperation = "source-over"; x.fillStyle = "#e8b9a8"; x.strokeStyle = "#c98f7c"; x.lineWidth = 3; x.fillRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28); x.strokeRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28);
+  text(x, label, 0, w * .16, `${w * .46}px ${F_HAND}`, "#8c4a3c", "center"); }); };
+const mkPrint = (im, w, h) => { const cw = w + 36, ch = h + 36 + 44; return sprite(cw, ch, (x, sh) => { // a polaroid: thicker bottom border
+  shade(x, sh, 40, 24, .4); x.fillStyle = "#fff"; x.fillRect(-cw / 2, -ch / 2, cw, ch); x.shadowColor = "transparent";
+  if (im) x.drawImage(im, -w / 2, -ch / 2 + 18, w, h);
+  else { x.setLineDash([16, 14]); x.lineWidth = 4; x.strokeStyle = "rgba(43,36,32,.5)"; x.strokeRect(-w / 2, -ch / 2 + 18, w, h); x.setLineDash([]); text(x, t("quests.soon"), 0, -ch / 2 + 18 + h / 2 + 28, `84px ${F_HAND}`, MUTED, "center"); } }); };
+function item(sp, x, y, rot = 0, action = null) { return sp ? { sp, x, y, rot, base: rot, s: 1, action } : null; }
+const place = (p, ...its) => { p.items.push(...its.filter(Boolean)); };
 function noteArrow(ctx, x1, y1, x2, y2, bend = -60) { // hand-drawn curved arrow
   ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
   const cx = (x1 + x2) / 2 + bend, cy = (y1 + y2) / 2 + bend / 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2); ctx.stroke();
   const a = Math.atan2(y2 - cy, x2 - cx); ctx.beginPath(); ctx.moveTo(x2 - 24 * Math.cos(a - .5), y2 - 24 * Math.sin(a - .5)); ctx.lineTo(x2, y2); ctx.lineTo(x2 - 24 * Math.cos(a + .5), y2 - 24 * Math.sin(a + .5)); ctx.stroke(); ctx.restore();
 }
-function header(ctx, left, right, side) { // the running header of a diary page: small caps, a hair rule
+function header(ctx, left, right) { // the running header of a diary page: small caps, a hair rule
   const y = 118; text(ctx, left, 90, y, `22px ${F_TYPE}`, INK, "left", 3); text(ctx, right, PW - 90, y, `22px ${F_TYPE}`, INK, "right", 3);
   ctx.fillStyle = "rgba(43,36,32,.35)"; ctx.fillRect(90, y + 22, PW - 180, 2);
 }
@@ -137,23 +142,23 @@ const NO = (q, i) => String(q.ordre ?? i + 1).padStart(2, "0");
 
 function coverLeft(n, pageNo) {
   const p = newPage(), { ctx } = p; paper(ctx, "L");
-  header(ctx, "SHAIBA IMANE", `${t("quests.kicker")}${n}${t("quests.kickerAfter")}`.toUpperCase(), "L");
+  header(ctx, "SHAIBA IMANE", `${t("quests.kicker")}${n}${t("quests.kickerAfter")}`.toUpperCase());
   ctx.font = `270px ${F_HAND}`;
   const size = Math.min(225, 270 * 820 / Math.max(ctx.measureText("Side").width, ctx.measureText("quests").width));
   text(ctx, "Side", 80, 230 + size * .95, `${size}px ${F_HAND}`);
   text(ctx, "quests", 80, 230 + size * 1.75, `${size}px ${F_HAND}`);
-  starburst(ctx, 830, 330, 78, .2); starburst(ctx, 880, 250, 34, -.3, YELLOW);
   ctx.save(); ctx.translate(90, 230 + size * 1.98); ctx.rotate(-0.035); ctx.fillStyle = BRICK; ctx.beginPath(); ctx.roundRect(0, 0, 150, 12, 6); ctx.fill(); ctx.restore();
   let y = 230 + size * 1.98 + 100; ctx.font = `54px ${F_HAND}`;
   for (const line of wrap(ctx, t("quests.noteText"), 780)) { text(ctx, line, 90, y, `54px ${F_HAND}`); y += 66; }
   text(ctx, t("quests.noteSub").toUpperCase(), 90, y + 30, `24px ${F_TYPE}`, MUTED, "left", 3);
-  tornNote(ctx, 90, 1040, 520, 190, -0.02);
-  ["done", "in-progress", "next"].forEach((st, i) => { const yy = 1105 + i * 42; statusIcon(ctx, 130, yy - 9, 15, st); text(ctx, STATUS_LABEL[st], 162, yy, `26px ${F_TYPE}`); });
-  tape(ctx, 350, 1040, 130, 0.12); pageNumber(ctx, pageNo, "L"); return p;
+  pageNumber(ctx, pageNo, "L");
+  const legend = mkNote(520, 190, (x) => ["done", "in-progress", "next"].forEach((st, i) => { const yy = 70 + i * 44; statusIcon(x, 40, yy - 9, 15, st); text(x, STATUS_LABEL[st], 72, yy, `26px ${F_TYPE}`); }));
+  place(p, item(legend, 350, 1135, -0.02), item(mkTape(130), 350, 1050, 0.12), item(mkStar(78, PINK), 830, 330, .2), item(mkStar(34, YELLOW), 885, 250, -.3));
+  return p;
 }
 function contentsRight(quests, goTo, pageNo) {
   const p = newPage(), { ctx } = p; paper(ctx, "R");
-  header(ctx, t("quests.contents").toUpperCase(), "NO. 00", "R");
+  header(ctx, t("quests.contents").toUpperCase(), "NO. 00");
   text(ctx, t("quests.contents"), 120, 290, `130px ${F_HAND}`);
   ctx.save(); ctx.translate(120, 330); ctx.rotate(-0.02); ctx.fillStyle = BRICK; ctx.beginPath(); ctx.roundRect(0, 0, 110, 11, 6); ctx.fill(); ctx.restore();
   const top = 400, rowH = Math.min(130, (1030 - top) / Math.max(quests.length, 1));
@@ -167,40 +172,31 @@ function contentsRight(quests, goTo, pageNo) {
     ctx.save(); ctx.strokeStyle = "rgba(43,36,32,.28)"; ctx.lineWidth = 2; ctx.setLineDash([10, 9]); ctx.beginPath(); ctx.moveTo(120, y + rowH); ctx.lineTo(PW - 100, y + rowH); ctx.stroke(); ctx.restore();
     p.regions.push({ x: 100, y, w: 800, h: rowH, go: goTo(i) });
   });
-  img(ctx, A.star, 810, 1120, 130, .25); stamp(ctx, 190, 1160, 110, "?", -.1);
   text(ctx, t("quests.turn"), 300, 1170, `22px ${F_TYPE}`, MUTED, "left", 1); noteArrow(ctx, 640, 1200, 760, 1190, 20);
-  pageNumber(ctx, pageNo, "R"); return p;
+  pageNumber(ctx, pageNo, "R");
+  place(p, item(mkImg(A.star, 130, true), 810, 1120, .25), item(mkStamp(110, "?"), 190, 1160, -.1));
+  return p;
 }
 function questLeft(q, im, idx, pageNo) {
   const p = newPage(), { ctx } = p; paper(ctx, "L");
   const st = STATUS_LABEL[q.statut] ? q.statut : "in-progress";
-  header(ctx, `SIDE QUEST · ${NO(q, idx)}`, q.titre.toUpperCase().slice(0, 26), "L");
-  const w = 800, h = 640, cx = 500, cy = 560, scraps = [A.scrapCream, A.scrapPink, A.scrapGreen];
-  img(ctx, scraps[idx % 3], cx + 40, cy + 30, 880, 0.05, true); // a scrap of paper peeks out behind the print
-  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.022);
-  if (im) {
-    ctx.shadowColor = "rgba(41,28,18,.4)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 24;
-    ctx.fillStyle = "#fff"; ctx.fillRect(-w / 2 - 18, -h / 2 - 18, w + 36, h + 36 + 40); // polaroid: thicker bottom
-    ctx.shadowColor = "transparent"; ctx.drawImage(im, -w / 2, -h / 2, w, h);
-  } else {
-    ctx.setLineDash([16, 14]); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(43,36,32,.5)"; ctx.strokeRect(-w / 2, -h / 2, w, h); ctx.setLineDash([]);
-    text(ctx, t("quests.soon"), 0, 18, `84px ${F_HAND}`, MUTED, "center");
-  }
-  ctx.restore();
-  tape(ctx, cx - 40, cy - h / 2 - 18, 190, 0.1);
-  img(ctx, A.star, 790, 870, 150, .25); starburst(ctx, 150, 905, 54, -.2);
-  // tools on a taped graph-paper note
-  const tools = q.outils || [], nh = 90 + Math.ceil(tools.length / 2) * 52;
-  tornNote(ctx, 110, 940, 560, Math.max(190, nh + 40), 0.025); tape(ctx, 390, 945, 120, -0.08);
-  text(ctx, "Tools:", 150, 1018, `44px ${F_HAND}`, INK);
-  tools.forEach((tool, i) => text(ctx, `${tool}`, 150 + (i % 2) * 260, 1070 + Math.floor(i / 2) * 50, `30px ${F_TYPE}`, INK));
-  text(ctx, STATUS_LABEL[st], 740, 1010, `46px ${F_HAND}`, INK, "center"); noteArrow(ctx, 760, 1030, 790, 880 + 60, 50);
-  pageNumber(ctx, pageNo, "L"); return p;
+  header(ctx, `SIDE QUEST · ${NO(q, idx)}`, q.titre.toUpperCase().slice(0, 26));
+  text(ctx, STATUS_LABEL[st], 740, 1010, `46px ${F_HAND}`, INK, "center"); noteArrow(ctx, 760, 1030, 790, 940, 50);
+  pageNumber(ctx, pageNo, "L");
+  const tools = q.outils || [], nh = Math.max(190, 130 + Math.ceil(tools.length / 2) * 50);
+  const toolsNote = mkNote(560, nh, (x) => { text(x, "Tools:", 40, 78, `44px ${F_HAND}`, INK); tools.forEach((tool, i) => text(x, tool, 40 + (i % 2) * 260, 130 + Math.floor(i / 2) * 50, `30px ${F_TYPE}`, INK)); });
+  const cx = 500, cy = 560, pw = 800, ph = 640;
+  place(p, item(mkImg([A.scrapCream, A.scrapPink, A.scrapGreen][idx % 3], 880), cx + 40, cy + 30, 0.05),
+    item(mkPrint(im, pw, ph), cx, cy + 22, -0.022),
+    item(mkTape(190), cx - 40, cy - 330, 0.1),
+    item(toolsNote, 390, 1040 + nh / 2 - 100, 0.025), item(mkTape(120), 390, 1042, -0.08),
+    item(mkImg(A.star, 150, true), 790, 880, .25), item(mkStar(54, PINK), 150, 905, -.2));
+  return p;
 }
 function questRight(q, idx, pageNo) {
   const p = newPage(), { ctx } = p; paper(ctx, "R");
   const st = STATUS_LABEL[q.statut] ? q.statut : "in-progress";
-  header(ctx, STATUS_LABEL[st].toUpperCase(), `NO. ${NO(q, idx)}`, "R");
+  header(ctx, STATUS_LABEL[st].toUpperCase(), `NO. ${NO(q, idx)}`);
   const { size, lines } = fitTitle(ctx, q.titre, 780, 3, 118);
   let y = 150 + size * 1.25;
   for (const line of lines) { text(ctx, line, 115, y, `${size}px ${F_HAND}`); y += size * 1.0; }
@@ -211,24 +207,22 @@ function questRight(q, idx, pageNo) {
   const all = wrap(ctx, q.description, 780), room = Math.max(2, Math.floor((985 - y) / 52)), shown = all.slice(0, room);
   if (all.length > room) shown[room - 1] = shown[room - 1].replace(/\s*\S*$/, "") + "…";
   for (const line of shown) { text(ctx, line, 120, y, `33px ${F_TYPE}`); y += 52; }
-  // the call to action sits on a taped graph-paper note, like a sticky "pre-order now"
   const live = q.lien && st !== "next", full = q.slug ? `quest.html?q=${encodeURIComponent(q.slug)}` : null;
-  if (live || full) {
-    const label = live ? t("quests.view") : t("quests.full"), nx = 250, ny = 1010, nw = 600, nh = 200;
-    tornNote(ctx, nx, ny, nw, nh, -0.03); tape(ctx, nx + nw / 2, ny + 6, 130, 0.06);
-    ctx.font = `62px ${F_HAND}`; const lines2 = wrap(ctx, label, nw - 80);
-    lines2.forEach((l, i) => text(ctx, l, nx + nw / 2, ny + 100 + i * 66, `62px ${F_HAND}`, INK, "center"));
-    p.regions.push({ x: nx, y: ny, w: nw, h: nh, ...(live ? { ext: q.lien } : { href: full }) });
-    noteArrow(ctx, nx - 20, ny + 60, nx - 80, ny - 40, -40);
-  }
   if (live && full) { ctx.font = `28px ${F_TYPE}`; const lab = t("quests.full"), lw = ctx.measureText(lab).width; text(ctx, lab, 120, 1250, `28px ${F_TYPE}`); ctx.fillStyle = INK; ctx.fillRect(120, 1258, lw, 3); p.regions.push({ x: 100, y: 1215, w: lw + 40, h: 60, href: full }); }
-  pageNumber(ctx, pageNo, "R"); return p;
+  pageNumber(ctx, pageNo, "R");
+  if (live || full) { // the call to action is a taped note: tap it to follow the link, or drag it away
+    const label = live ? t("quests.view") : t("quests.full"), nw = 600, nh = 200;
+    const note = mkNote(nw, nh, (x) => { x.font = `62px ${F_HAND}`; wrap(x, label, nw - 80).forEach((l, i) => text(x, l, nw / 2, 100 + i * 66, `62px ${F_HAND}`, INK, "center")); });
+    place(p, item(note, 550, 1110, -0.03, live ? { ext: q.lien } : { href: full }), item(mkTape(130), 550, 1016, 0.06));
+  }
+  place(p, item(mkStar(46, YELLOW), 880, 270, .3));
+  return p;
 }
-function blankPage() { const p = newPage(); paper(p.ctx, "R"); return p; }
+function blankPage() { const p = newPage(); paper(p.ctx, "R"); compose(p); return p; }
 
 // ---------------------------------------------------------------- WebGL: the notebook and the turning sheet
 const H = PH / PW, M = 1.16, N = 40; // page height / width, margin around the book in the canvas, strips in the sheet
-let gl = null, progs = {}, quad = null, sheetBuf = null, sheetData = null, blankTex = null;
+let gl = null, progs = {}, holoBuf = null, quad = null, sheetBuf = null, sheetData = null, blankTex = null;
 
 function compile(vs, fs) {
   const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -256,6 +250,19 @@ function initGL() {
       vec4 c = front ? cf : cb; vec2 n = vec2(-sin(vPsi), cos(vPsi)); if (!front) n = -n;
       float l = dot(n, normalize(vec2(-0.45, 0.9))); float shade = 0.8 + 0.24 * l; shade *= mix(0.9, 1.0, smoothstep(0.0, 0.1, vS));
       float spec = pow(max(l, 0.0), 14.0) * 0.07; o = vec4(c.rgb * shade + spec, 1.0); }`);
+  progs.holo = compile(head + `in vec2 aW; in vec2 aUV; uniform vec2 uScale, uPivot; out vec2 vUV; out vec2 vW;
+    void main(){ vUV = aUV; vW = aW; gl_Position = vec4((aW - vec2(uPivot.x, 0.0)) * uScale, 0.0, 1.0); }`,
+  head + `uniform sampler2D uMask; uniform vec2 uMouse; uniform float uTime, uStr; in vec2 vUV; in vec2 vW; out vec4 o;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    vec3 rainbow(float t){ return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67))); }
+    void main(){ float a = texture(uMask, vUV).a; if (a < 0.01) { o = vec4(0.0); return; }
+      vec2 d = vW - uMouse; float r = length(d); float glow = exp(-r * 3.2);
+      float t = dot(vW, vec2(1.15, 0.7)) + uTime * 0.05 + r * 0.9 + 0.12 * sin(vW.x * 18.0 + vW.y * 11.0);
+      float al = a * uStr * (0.34 + 0.36 * glow);
+      float g = hash(floor(vW * 320.0) + floor(uTime * 9.0)); float sp = smoothstep(0.988, 1.0, g) * (0.25 + glow) * a * uStr;
+      float band = smoothstep(0.05, 0.0, abs(fract(dot(vW, vec2(0.9, 0.5)) * 2.0 - uMouse.x * 0.7) - 0.5)) * 0.22 * a * uStr;
+      o = vec4(rainbow(t) * al + vec3(sp + band), al + sp * 0.6 + band * 0.5); }`);
+  holoBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, holoBuf); gl.bufferData(gl.ARRAY_BUFFER, 16 * 4, gl.DYNAMIC_DRAW);
   // unit quad for the two static pages
   quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
@@ -274,8 +281,12 @@ function makeTexture(source) {
   return tex;
 }
 
+function updateTexture(j) { gl.bindTexture(gl.TEXTURE_2D, textures[j]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pages[j].c); gl.generateMipmap(gl.TEXTURE_2D); }
+
 // ---------------------------------------------------------------- state
 let pages = [], textures = [], quests = [];
+let mouse = [9, 9], hover = false, holoLive = false;
+const dirtyPages = new Set();
 let single = false, pos = 0, dirty = true, scheduled = false, anim = null, drag = null, wheelTimer = 0, interacted = false;
 const nPos = () => single ? pages.length : pages.length / 2;
 const pageToPos = (j) => single ? j : Math.floor(j / 2);
@@ -322,6 +333,29 @@ function draw() {
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, front); gl.uniform1i(pr.u.uFront, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, back); gl.uniform1i(pr.u.uBack, 1);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, (N + 1) * 2);
+  // holographic shimmer on the stickers, only while the spread is at rest
+  const strength = 1 - Math.min(1, Math.min(tt, 1 - tt) / 0.05); holoLive = strength > 0.01;
+  if (holoLive) drawHolo(strength, scale, pivot);
+}
+function visiblePages() { const s = Math.round(pos); return single ? [{ pg: pages[s], j: s, side: "R" }] : [{ pg: pages[2 * s], j: 2 * s, side: "L" }, { pg: pages[2 * s + 1], j: 2 * s + 1, side: "R" }]; }
+function drawHolo(strength, scale, pivot) {
+  const pr = progs.holo; gl.useProgram(pr.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.bindBuffer(gl.ARRAY_BUFFER, holoBuf);
+  const aW = gl.getAttribLocation(pr.p, "aW"), aUV = gl.getAttribLocation(pr.p, "aUV");
+  gl.enableVertexAttribArray(aW); gl.vertexAttribPointer(aW, 2, gl.FLOAT, false, 16, 0); gl.enableVertexAttribArray(aUV); gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 16, 8);
+  gl.uniform2fv(pr.u.uScale, scale); gl.uniform2fv(pr.u.uPivot, pivot); gl.uniform2fv(pr.u.uMouse, mouse); gl.uniform1f(pr.u.uTime, performance.now() / 1000); gl.uniform1f(pr.u.uStr, strength * (hover ? 1 : 0.55)); gl.uniform1i(pr.u.uMask, 0);
+  const verts = new Float32Array(16);
+  for (const { pg, side } of visiblePages()) for (const it of pg?.items || []) {
+    if (!it.sp.mask) continue;
+    it.sp.maskTex ||= makeTexture(it.sp.mask);
+    const sw = it.sp.c.width / K / 2 * it.s, sh = it.sp.c.height / K / 2 * it.s, c = Math.cos(it.rot), sn = Math.sin(it.rot);
+    [[-sw, -sh, 0, 0], [sw, -sh, 1, 0], [-sw, sh, 0, 1], [sw, sh, 1, 1]].forEach(([lx, ly, u, v], i) => {
+      const px = it.x + lx * c - ly * sn, py = it.y + lx * sn + ly * c;
+      verts.set([side === "L" ? px / PW - 1 : px / PW, (0.5 - py / PH) * H, u, v], i * 4);
+    });
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, verts); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, it.sp.maskTex); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  gl.disable(gl.BLEND);
 }
 function schedule() { dirty = true; if (!scheduled) { scheduled = true; requestAnimationFrame(frame); } }
 function frame(now) {
@@ -331,8 +365,9 @@ function frame(now) {
     pos = anim.from + (anim.to - anim.from) * e;
     if (u >= 1) { pos = anim.to; const done = anim.done; anim = null; done?.(); }
   }
+  for (const j of dirtyPages) { compose(pages[j]); updateTexture(j); } dirtyPages.clear();
   draw(); dirty = false; updateUI();
-  if (anim) schedule();
+  if (anim || (hover && holoLive)) schedule();
 }
 function animateTo(to, dur, done, silent) {
   to = Math.max(0, Math.min(nPos() - 1, to));
@@ -379,17 +414,50 @@ function pageAt(cx, cy) { // which page and which point of it (in 1000×1333 pag
 }
 const regionAt = (hit) => hit && pages[hit.j]?.regions.find((r) => hit.x >= r.x && hit.x <= r.x + r.w && hit.y >= r.y && hit.y <= r.y + r.h);
 
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function itemAtPoint(hit) { // topmost collage item under the pointer (items are drawn in array order)
+  const pg = pages[hit.j]; if (!pg) return null;
+  for (let i = pg.items.length - 1; i >= 0; i--) {
+    const it = pg.items[i], dx = hit.x - it.x, dy = hit.y - it.y, c = Math.cos(it.rot), sn = Math.sin(it.rot);
+    const lx = dx * c + dy * sn, ly = -dx * sn + dy * c;
+    if (Math.abs(lx) <= it.sp.w / 2 * it.s && Math.abs(ly) <= it.sp.h / 2 * it.s) return it;
+  }
+  return null;
+}
+const atRest = () => !anim && Math.abs(pos - Math.round(pos)) < 1e-3;
+function trackMouse(e) { const r = book.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height; mouse = [single ? px : px * 2 - 1, (0.5 - py) * H]; if (!hover) { hover = true; schedule(); } }
+canvas.addEventListener("pointerleave", () => { hover = false; mouse = [9, 9]; schedule(); });
+
 canvas.addEventListener("pointerdown", (e) => {
   if (e.button > 0 || e.target !== canvas) return;
   const hit = pageAt(e.clientX, e.clientY); if (!hit) return;
   anim = null; interacted = true;
+  const grab = atRest() ? itemAtPoint(hit) : null;
+  if (grab) { // pick up a piece of the collage
+    const pg = pages[hit.j]; pg.items.splice(pg.items.indexOf(grab), 1); pg.items.push(grab); grab.s = 1.05;
+    drag = { type: "item", id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, j: hit.j, it: grab, ox: grab.x - hit.x, oy: grab.y - hit.y, lastX: hit.x };
+    dirtyPages.add(hit.j); canvas.setPointerCapture(e.pointerId); hint.classList.add("is-gone"); play("paper"); schedule(); return;
+  }
   const dir = single ? (hit.px > 0.45 ? 1 : -1) : (hit.px >= 0.5 ? 1 : -1);
   drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, start: pos, dir, moved: false, v: 0, lastX: e.clientX, lastT: e.timeStamp, hit };
   canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener("pointermove", (e) => {
-  if (!drag) { const r = regionAt(pageAt(e.clientX, e.clientY)); canvas.classList.toggle("is-link", !!r); return; }
+  trackMouse(e);
+  if (!drag) {
+    const hit = pageAt(e.clientX, e.clientY), it = hit && atRest() ? itemAtPoint(hit) : null;
+    canvas.classList.toggle("is-item", !!it); canvas.classList.toggle("is-link", !!(it?.action || regionAt(hit)));
+    return;
+  }
   if (e.pointerId !== drag.id) return;
+  if (drag.type === "item") { // carry the item; it tilts a little with the movement
+    const r = book.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    const x = single ? px * PW : (drag.j % 2 ? (px - 0.5) * 2 * PW : px * 2 * PW), y = py * PH, it = drag.it;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 5) { drag.moved = true; canvas.classList.add("is-dragging"); }
+    it.x = clamp(x + drag.ox, 0, PW); it.y = clamp(y + drag.oy, 0, PH);
+    it.rot += (it.base + clamp((x - drag.lastX) * 0.006, -0.22, 0.22) - it.rot) * 0.35; drag.lastX = x;
+    dirtyPages.add(drag.j); schedule(); return;
+  }
   const dx = e.clientX - drag.x0;
   if (!drag.moved && Math.hypot(dx, e.clientY - drag.y0) > 7) { drag.moved = true; canvas.classList.add("is-dragging"); hint.classList.add("is-gone"); play("paper"); }
   if (!drag.moved) return;
@@ -399,12 +467,14 @@ canvas.addEventListener("pointermove", (e) => {
   const dt = Math.max(1, e.timeStamp - drag.lastT); drag.v = drag.v * 0.6 + ((e.clientX - drag.lastX) / span * (drag.dir > 0 ? -1 : 1) / dt) * 0.4;
   drag.lastX = e.clientX; drag.lastT = e.timeStamp; schedule();
 });
+function runAction(r) { if (r.href) location.href = r.href; else if (r.ext) window.open(r.ext, "_blank", "noopener"); else if (r.go != null) goToPage(r.go); }
 function release(e) {
   if (!drag || e.pointerId !== drag.id) return;
   const d = drag; drag = null; canvas.classList.remove("is-dragging");
+  if (d.type === "item") { d.it.s = 1; d.it.rot = d.it.base; dirtyPages.add(d.j); schedule(); if (!d.moved && d.it.action && e.type === "pointerup") runAction(d.it.action); return; }
   if (!d.moved && e.type === "pointerup") { // a tap: follow a link, or turn the page on the pointer's side
     const r = regionAt(d.hit);
-    if (r) { if (r.href) location.href = r.href; else if (r.ext) window.open(r.ext, "_blank", "noopener"); else if (r.go != null) goToPage(r.go); return; }
+    if (r) { runAction(r); return; }
     d.dir > 0 ? next() : prev(); return;
   }
   const delta = Math.abs(pos - d.start), fast = d.v > 0.0012;
@@ -461,7 +531,7 @@ async function load() {
     const imgs = await Promise.all(quests.map((q) => q.apercu?.url && q.statut !== "next" ? loadImage(q.apercu.ext === "gif" ? q.apercu.url : imageUrl(q.apercu, { width: 900, height: 720 })) : null));
     const n = quests.length, built = [coverLeft(n, 1), contentsRight(quests, (i) => 2 + 2 * i, 2)];
     quests.forEach((q, i) => { built.push(questLeft(q, imgs[i], i, 3 + 2 * i), questRight(q, i, 4 + 2 * i)); });
-    pages = built.map((p) => ({ regions: p.regions })); textures = built.map((p) => makeTexture(p.c));
+    built.forEach(compose); pages = built; textures = built.map((p) => makeTexture(p.c));
     blankTex = makeTexture(blankPage().c);
     tabsEl.replaceChildren(...quests.map((q, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "cn__tab"; b.textContent = NO(q, i); b.style.setProperty("--tab", TAB_COLORS[i % TAB_COLORS.length]); b.setAttribute("aria-label", q.titre); b.addEventListener("click", () => goPos(1 + i)); return b; }));
     status.textContent = ""; layout(); updateUI(); root.classList.add("is-ready");
