@@ -34,6 +34,13 @@ function el(tag, cls, attrs = {}, children = []) {
 const sticker = (name, w, h) => el("img", "sticker", { src: `${IMG}${name}.webp`, alt: "", width: w, height: h, "aria-hidden": "true", draggable: "false" });
 const tape = (cls = "") => el("img", `tape ${cls}`.trim(), { src: "assets/img/home/tape-kraft.webp", alt: "", width: 300, height: 157, "aria-hidden": "true", draggable: "false" });
 const pad = (n) => String(n).padStart(2, "0");
+// laptop mockups that replace the Sanity cover for these quests
+const mockup = (slug = "") => { const m = slug.match(/gesture|tactus|memory/i); return m ? `${IMG}preview-${m[0].toLowerCase()}-mockup.jpg` : ""; };
+
+// phones held upright: one page at a time, so each sheet takes two steps (look right, then turn)
+const phone = window.matchMedia("(max-width: 52rem) and (orientation: portrait)");
+let single = phone.matches;
+const last = () => (single ? total * 2 : total);
 
 /* ---------- the rings (silver wire across the spine; the holes are punched in the pages) ---------- */
 const RING_Y = [99, 260.5, 421];
@@ -58,11 +65,8 @@ function photoPage(q, i) {
   if (hasImg) {
     const img = el("img", "", { alt: q.apercu.alt || "", width: 720, height: 576, decoding: "async", draggable: "false" });
     img.src = q.apercu.ext === "gif" ? q.apercu.url : imageUrl(q.apercu, { width: 720, height: 576 });
-    // LOCAL PREVIEW ONLY (never runs online): the new mockups, before they are uploaded to Sanity
-    if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
-      const m = /gesture/i.test(q.slug || "") ? "gesture" : /tactus/i.test(q.slug || "") ? "tactus" : /memory/i.test(q.slug || "") ? "memory" : "";
-      if (m) img.src = `${IMG}preview-${m}-mockup.jpg`;
-    }
+    const m = mockup(q.slug);
+    if (m) img.src = m;
     if (i > 1) img.loading = "lazy";
     fig.prepend(img);
   } else fig.prepend(el("div", "soon", { text: t("quests.soon") }));
@@ -142,8 +146,14 @@ const ease = (x) => 1 - Math.pow(1 - x, 3);
 
 const U = () => book.getBoundingClientRect().width / 591;
 function render() {
+  let turned = pos, pan = 0;                    // sheets turned, and (phones) 0 = left page … 1 = right page
+  if (single) {
+    const k = Math.floor(pos / 2), f = pos / 2 - k;
+    pan = f <= .5 ? f * 2 : 2 - f * 2;
+    turned = k + Math.max(0, f * 2 - 1);
+  }
   sheets.forEach((s, j) => {
-    const p = clamp(pos - j, 0, 1);
+    const p = clamp(turned - j, 0, 1);
     const a = ease(p) * 180;                    // eased angle: the page lifts, then falls
     const rad = (a * Math.PI) / 180, sin = Math.sin(rad), cos = Math.cos(rad);
     // the free edge rises and the page flutters a little while it turns
@@ -161,20 +171,20 @@ function render() {
     // only the visible face can be reached with the keyboard
     s.front.inert = a > 90; s.back.inert = a <= 90;
   });
-  book.style.setProperty("--sh", "0");
+  book.style.setProperty("--sh", single ? (144 - pan * 293).toFixed(1) : "0");
   book.style.setProperty("--open", "1");
   const k = Math.round(pos);
-  countEl.textContent = t("quests.nth", { n: pad(k + 1), total: pad(total + 1) });
-  prevBtn.disabled = k <= 0; nextBtn.disabled = k >= total;
+  countEl.textContent = t("quests.nth", { n: pad(k + 1), total: pad(last() + 1) });
+  prevBtn.disabled = k <= 0; nextBtn.disabled = k >= last();
 }
 
 function animateTo(to) {
-  target = clamp(Math.round(to), 0, total);
+  target = clamp(Math.round(to), 0, last());
   cancelAnimationFrame(raf);
   if (reduceMotion) { pos = target; render(); return; }
-  let last = performance.now();
+  let then = performance.now();
   const step = (now) => {
-    const dt = Math.min(48, now - last); last = now;
+    const dt = Math.min(48, now - then); then = now;
     pos += (target - pos) * (1 - Math.exp(-dt / 120));
     if (Math.abs(target - pos) < 0.002) { pos = target; render(); return; }
     render(); raf = requestAnimationFrame(step);
@@ -182,7 +192,7 @@ function animateTo(to) {
   raf = requestAnimationFrame(step);
 }
 function go(delta) {
-  const to = clamp(Math.round(target) + delta, 0, total);
+  const to = clamp(Math.round(target) + delta, 0, last());
   if (to === Math.round(target) && Math.abs(pos - target) < 0.01) return;
   play("paper"); animateTo(to);
 }
@@ -199,8 +209,8 @@ window.addEventListener("pointermove", (e) => {
   const dx = e.clientX - drag.x;
   if (!drag.moved && Math.abs(dx) < 6) return;
   if (!drag.moved) { drag.moved = true; book.classList.add("is-dragging"); book.setPointerCapture?.(e.pointerId); }
-  const pageW = book.getBoundingClientRect().width / 2.02;
-  pos = clamp(drag.pos - dx / pageW, 0, total);
+  const pageW = book.getBoundingClientRect().width / 2.02;   // one page
+  pos = clamp(drag.pos - dx / pageW, 0, last());
   const now = performance.now(); drag.v = (e.clientX - drag.lastX) / Math.max(1, now - drag.lastT); drag.lastX = e.clientX; drag.lastT = now;
   render();
 });
@@ -211,7 +221,8 @@ function endDrag(e) {
     // a simple click: right half → next, left half → previous (links keep working)
     if (e && e.target.closest?.("a")) return;
     const r = book.getBoundingClientRect();
-    if (e) go(e.clientX > r.left + r.width / 2 ? 1 : -1);
+    const middle = single ? window.innerWidth / 2 : r.left + r.width / 2;
+    if (e) go(e.clientX > middle ? 1 : -1);
     return;
   }
   const flick = -d.v * 220;                    // px/ms → fraction of a page
@@ -226,7 +237,7 @@ window.addEventListener("pointerup", () => { if (drag?.moved) { book.dataset.jus
 
 book.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") { e.preventDefault(); go(1); } else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
-  else if (e.key === "Home") { e.preventDefault(); animateTo(0); } else if (e.key === "End") { e.preventDefault(); animateTo(total); }
+  else if (e.key === "Home") { e.preventDefault(); animateTo(0); } else if (e.key === "End") { e.preventDefault(); animateTo(last()); }
 });
 window.addEventListener("keydown", (e) => { if (e.target === document.body && (e.key === "ArrowRight" || e.key === "ArrowLeft")) go(e.key === "ArrowRight" ? 1 : -1); });
 let wheelLock = 0;
@@ -237,6 +248,14 @@ window.addEventListener("wheel", (e) => {
 }, { passive: true });
 prevBtn.addEventListener("click", () => go(-1));
 nextBtn.addEventListener("click", () => go(1));
+
+// rotating the phone keeps the same quest on screen
+phone.addEventListener("change", () => {
+  cancelAnimationFrame(raf);
+  single = phone.matches;
+  pos = target = single ? Math.round(pos) * 2 : Math.floor(Math.round(pos) / 2);
+  if (sheets.length) render();
+});
 
 /* ---------- load ---------- */
 async function load() {

@@ -45,8 +45,8 @@ function render({ list, quest }) {
   if (quest.apercu?.url) {
     img.src = quest.apercu.ext === "gif" ? quest.apercu.url : imageUrl(quest.apercu, { width: 1200, height: 960 });
     img.alt = quest.apercu.alt || "";
-    // LOCAL PREVIEW ONLY (never runs online): the new mockups, before they are uploaded to Sanity
-    if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+    // laptop mockups that replace the Sanity cover for these quests
+    {
       const m = /gesture/i.test(slug) ? "gesture" : /tactus/i.test(slug) ? "tactus" : /memory/i.test(slug) ? "memory" : "";
       if (m) { img.removeAttribute("srcset"); img.src = `assets/img/quests/preview-${m}-mockup.jpg`; }
     }

@@ -173,3 +173,14 @@
 .book__btn[data-prev] { position: fixed; left: clamp(.8rem, 3vw, 3rem); top: 50%; translate: 0 -50%; }
 .book__btn[data-next] { position: fixed; right: clamp(.8rem, 3vw, 3rem); top: 50%; translate: 0 -50%; }
 .book__count { position: fixed; left: 50%; top: clamp(1.1rem, 3.6vh, 2rem); translate: -50% 0; z-index: 6; }
+
+/* ---------- phones held upright: one page fills the width (js/reliure.js slides from page to page) ---------- */
+@media (max-width: 52rem) and (orientation: portrait) {
+  .binder-stage { display: block; justify-items: start; padding-top: 7.5rem; overflow: hidden; }
+  .book { --ph: min(calc(92vw * 1.425), calc(var(--vh) - 19.5rem)); margin-left: calc(50% - var(--u) * 295.5); }
+  .book__btn[data-prev], .book__btn[data-next] { top: auto; bottom: 9.6rem; translate: 0; }
+  .book__btn[data-prev] { left: calc(50% - 5.5rem); }
+  .book__btn[data-next] { right: calc(50% - 5.5rem); }
+  .book__count { top: auto; bottom: 10.4rem; }
+  .ui-legal-corner { bottom: 8.2rem; }
+}
