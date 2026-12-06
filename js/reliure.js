@@ -52,33 +52,6 @@ function ringsSvg() {
 }
 
 /* ---------- pages ---------- */
-function coverPage(count) {
-  return el("div", "pg pg--cover", {}, [
-    el("p", "name", { text: "Shaiba Imane" }),
-    el("div", "label", { "aria-hidden": "true" }),
-    el("p", "kicker", { text: `${t("quests.kicker")}${count}${t("quests.kickerAfter")}` }),
-    el("h2", "big", { html: t("quests.noteTitle") }),
-    tape("tape--a"), tape("tape--b"),
-    el("img", "sticker sticker--star", { src: `${IMG}star-chrome-l.webp`, alt: "", width: 160, height: 144, "aria-hidden": "true", draggable: "false" }),
-    el("img", "sticker sticker--btn", { src: `${IMG}q-btn-strawberry.webp`, alt: "", width: 246, height: 270, "aria-hidden": "true", draggable: "false" }),
-    el("p", "hint", { text: t("quests.open") }),
-  ]);
-}
-
-function introPage(count) {
-  const legend = ["done", "in-progress", "next"].map((s) => el("li", "", {}, [el("span", `status-icon status-icon--${s}`, { "aria-hidden": "true" }), el("span", "", { text: STATUS_LABEL[s] })]));
-  return el("div", "pg pg--intro", {}, [
-    el("span", "pin", { "aria-hidden": "true" }),
-    tape("tape--a"), tape("tape--b"),
-    el("p", "kicker", { text: `${t("quests.kicker")}${count}${t("quests.kickerAfter")}` }),
-    el("h2", "big", { html: t("quests.noteTitle") }),
-    el("p", "text", { text: t("quests.noteText") }),
-    el("p", "sub", { text: t("quests.noteSub") }),
-    el("ul", "legend", { "aria-label": t("quests.statusGroup") }, legend),
-    sticker("star-silver", 160, 144),
-  ]);
-}
-
 function photoPage(q, i) {
   const fig = el("figure", "shot", {}, [tape(), el("span", "pin", { "aria-hidden": "true" })]);
   const hasImg = q.apercu?.url && q.statut !== "next";
@@ -140,19 +113,15 @@ function face(cls, content) { return el("div", `face ${cls}`, {}, [content]); }
 function build(quests) {
   pagesEl.replaceChildren();
   pagesEl.append(el("div", "book__edge", { "aria-hidden": "true" }));
-  leftPage = el("div", "page page--left", { style: "opacity:0" }, [face("face--l face--blank", el("div", "pg"))]);
+  const n = quests.length;
+  // the book arrives open on quest 1: every spread = ONE quest (text left, photo right); the last spread says "more soon"
+  leftPage = el("div", "page page--left", {}, [face("face--l", textPage(quests[0], 0))]);
   pagesEl.append(leftPage);
   pagesEl.append(el("div", "page page--right", {}, [face("face--r face--blank", el("div", "pg"))]));
-  // sheet 0 = the cover (front) + quest 1's text page (back); then every sheet = photo of quest n (front) + text of quest n+1 (back).
-  // So each spread shows ONE quest: text on the left, photo on the right; the last sheet ends on a "more soon" page.
-  const n = quests.length;
-  const defs = [];
-  for (let j = 0; j <= n; j++) {
-    defs.push({
-      front: j === 0 ? face("face--r face--front face--cover", coverPage(n)) : face("face--r face--front", photoPage(quests[j - 1], j - 1)),
-      back: j < n ? face("face--l face--back", textPage(quests[j], j)) : face("face--l face--back", endPage()),
-    });
-  }
+  const defs = quests.map((q, j) => ({
+    front: face("face--r face--front", photoPage(q, j)),
+    back: face("face--l face--back", j < n - 1 ? textPage(quests[j + 1], j + 1) : endPage()),
+  }));
   total = defs.length;
   sheets = defs.map((d) => {
     const sheet = el("div", "sheet", {}, [d.front, d.back]);
@@ -192,11 +161,8 @@ function render() {
     // only the visible face can be reached with the keyboard
     s.front.inert = a > 90; s.back.inert = a <= 90;
   });
-  // closed book = only the cover, centred; it slides to the middle as it opens
-  const open = ease(clamp(pos, 0, 1));
-  book.style.setProperty("--sh", (-146.5 * (1 - open)).toFixed(2));
-  book.style.setProperty("--open", open.toFixed(3));
-  if (leftPage) leftPage.style.opacity = pos > 0.02 ? 1 : 0;
+  book.style.setProperty("--sh", "0");
+  book.style.setProperty("--open", "1");
   const k = Math.round(pos);
   countEl.textContent = t("quests.nth", { n: pad(k + 1), total: pad(total + 1) });
   prevBtn.disabled = k <= 0; nextBtn.disabled = k >= total;

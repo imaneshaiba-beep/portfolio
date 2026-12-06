@@ -165,27 +165,7 @@
 @media (max-width: 52rem) { .book { --ph: min(calc(var(--vh) - 8rem), calc(98vw / 1.416)); } }
 @media (prefers-reduced-motion: reduce) { .book__btn { transition: none; } }
 
-/* ---------- the cover (the book arrives closed) ---------- */
-.face--cover {
-  /* clean kraft cardboard: flat colour, a soft light from the top left, fine grain (no photo texture) */
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .13 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(120% 90% at 20% 10%, #d6b588 0%, #c7a272 55%, #b88f5f 100%);
-  background-blend-mode: multiply, normal;
-  box-shadow: inset 0 0 calc(var(--u) * 22) rgb(90 55 20 / .28), inset calc(var(--u) * 1.5) 0 0 rgb(255 255 255 / .25);
-}
-.face--cover::before { z-index: 1; }
-.face--cover::after { z-index: 6; }
-.pg--cover { z-index: 2; }
-.pg--cover .label { left: calc(var(--u) * 26); right: calc(var(--u) * 26); top: calc(var(--u) * 112); height: calc(var(--u) * 170); background: url("../assets/img/home/torn-paper-grid-beige.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 8) rgb(41 28 18 / .3)); rotate: -2deg; }
-.pg--cover .kicker { left: calc(var(--u) * 40); right: calc(var(--u) * 40); top: calc(var(--u) * 128); text-align: center; font-size: calc(var(--u) * 9.5); letter-spacing: .14em; text-transform: uppercase; color: var(--color-ink-muted); rotate: -2deg; }
-.pg--cover .big { left: calc(var(--u) * 36); right: calc(var(--u) * 36); top: calc(var(--u) * 146); margin: 0; text-align: center; font-family: var(--font-handwritten); font-weight: 400; font-size: calc(var(--u) * 54); line-height: .98; rotate: -2deg; }
-.pg--cover .hint { left: 0; right: 0; top: calc(var(--u) * 300); text-align: center; font-family: var(--font-handwritten); font-size: calc(var(--u) * 17); color: #fbf7ef; text-shadow: 0 1px 2px rgb(70 40 15 / .55); }
-.pg--cover .name { left: 0; right: 0; top: calc(var(--u) * 34); text-align: center; font-size: calc(var(--u) * 10); letter-spacing: .2em; text-transform: uppercase; color: #5b4128; }
-.pg--cover .tape--a { left: calc(var(--u) * 14); top: calc(var(--u) * 96); rotate: -32deg; width: calc(var(--u) * 52); }
-.pg--cover .tape--b { right: calc(var(--u) * 14); top: calc(var(--u) * 266); rotate: -30deg; width: calc(var(--u) * 52); }
-.pg--cover .sticker--star { right: calc(var(--u) * 22); top: calc(var(--u) * 92); width: calc(var(--u) * 46); rotate: 14deg; }
-.pg--cover .sticker--btn { left: calc(var(--u) * 20); top: calc(var(--u) * 252); width: calc(var(--u) * 42); rotate: -10deg; }
+.page--right .face--blank { }
 
 /* ---------- controls: arrows on the sides, counter at the top (the book takes the room) ---------- */
 .book__nav { position: fixed; inset: 0; pointer-events: none; display: block; }
