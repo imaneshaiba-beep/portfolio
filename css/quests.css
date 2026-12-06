@@ -260,7 +260,7 @@
 .quest-deco { position: absolute; height: auto; pointer-events: none; z-index: 0; filter: drop-shadow(1px 3px 3px rgb(41 28 18 / .2)); }
 .quest-deco--gingham { width: clamp(9rem, 16vw, 15rem); right: -4%; bottom: 14%; rotate: -6deg; }
 .quest-deco--daisy { width: clamp(2.6rem, 4vw, 3.6rem); right: 18%; bottom: 20%; rotate: 8deg; z-index: 2; }
-.quest-deco--sparks { width: clamp(3.5rem, 6vw, 5.5rem); left: 30%; top: 4%; rotate: -10deg; }
+.quest-deco--sparks { width: clamp(3.5rem, 6vw, 5.5rem); left: 52%; top: 5%; rotate: -10deg; }
 .quest-detail { position: relative; z-index: 1; }
 @media (max-width: 52rem) { .quest-deco { display: none; } }
 /* the paper clip grips the top edge of the print (it turns with it) */
