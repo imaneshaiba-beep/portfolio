@@ -1,5 +1,6 @@
-// Quests — vision board. Experiments come from Sanity (`quest` documents) and are pinned
-// as polaroids around the central note; a red string runs from pin to pin.
+// Quests — infinite fisheye wall. Experiments come from Sanity (`quest` documents) and are
+// scattered as photos on a canvas that wraps on both axes. Drag / wheel / arrow keys move it;
+// a lens at the centre of the screen magnifies the tiles under it and shrinks the ones at the edges.
 import { t } from "./i18n.js"; // first: translates the page before anything else runs
 import { sanityQuery, imageUrl } from "./sanity.js";
 import { addMarkers } from "./marker.js";
@@ -12,174 +13,252 @@ const QUERY = `*[_type == "quest"] | order(ordre asc) {
 }`;
 const STATUS_LABEL = { done: t("status.done"), "in-progress": t("status.in-progress"), next: t("status.next") };
 
-const board = document.querySelector("[data-board]");
-const grid = document.querySelector("[data-grid]");
-const note = board.querySelector(".board__note");
-const status = document.querySelector("[data-status]");
-const count = document.querySelector("[data-count]");
-const template = document.getElementById("quest-template");
-const stringSvg = board.querySelector("[data-string]");
-const stringPath = board.querySelector("[data-string-path]");
+const LENS = 0.24;          // strength of the bend (0 = flat grid)
+const INERTIA = 0.94;       // momentum kept after releasing a drag (per 1/60 s)
+const WHEEL = 0.42;         // wheel / trackpad sensitivity
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function buildQuest(q, index) {
-  const li = template.content.firstElementChild.cloneNode(true);
-  const set = (field, value) => li.querySelectorAll(`[data-field="${field}"]`).forEach((el) => { el.textContent = value ?? ""; });
+const lab = document.querySelector("[data-lab]");
+const stage = document.querySelector("[data-stage]");
+const world = document.querySelector("[data-world]");
+const indexList = document.querySelector("[data-index]");
+const status = document.querySelector("[data-status]");
+const hint = document.querySelector("[data-hint]");
+const message = document.querySelector("[data-message]");
+const heroTpl = document.getElementById("hero-template");
+
+let quests = [];
+let els = [];                 // { el, item, i, j } — one per visible copy of an item
+let items = [];               // one per thing on the wall, in period coordinates
+let P = { w: 1, h: 1 };       // size of one period of the wall
+let vw = 0, vh = 0, m = 0, k = LENS * 3.3;
+let ox = 0, oy = 0, vx = 0, vy = 0;
+let running = false, last = 0, hero = { x: 0, y: 0 };
+
+// ---------- helpers ----------
+const mod = (a, n) => ((a % n) + n) % n;
+const smooth = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+function rng(seed) { // small seeded random: the wall looks the same on every visit
+  return () => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+}
+
+// ---------- content ----------
+function tileEl(q, index) {
   const st = STATUS_LABEL[q.statut] ? q.statut : "in-progress";
-  set("titre", q.titre);
-  set("numero", t("quests.number", { n: String(index + 1).padStart(2, "0") }));
-  set("description", q.description);
-  set("outils", (q.outils || []).join(" · "));
-  set("statut", `${STATUS_LABEL[st]}: `);
-  li.querySelector('[data-field="statut-icon"]').classList.add(`status-icon--${st}`);
-  if (st === "next") li.classList.add("polaroid--next");
-  // a scrap of paper peeks out behind each polaroid
-  const SCRAPS = ["scrap-pink", "scrap-green", "scrap-cream", "scrap-white"];
-  const scrap = li.querySelector("[data-scrap]"), sname = `assets/img/quests/${SCRAPS[index % SCRAPS.length]}`;
-  scrap.srcset = `${sname}-m.webp 190w, ${sname}-l.webp 285w, ${sname}.webp 380w`; // shown 328 px wide
-  scrap.sizes = "328px";
-  scrap.src = `${sname}.webp`;
-  // the whole polaroid opens the detail page (title link stretched over the card)
-  const open = li.querySelector(".polaroid__open");
-  if (q.slug) open.href = `quest.html?q=${encodeURIComponent(q.slug)}`;
-
-  const img = li.querySelector('[data-field="apercu"]');
+  const el = document.createElement("div");
+  el.className = "tile" + (st === "next" ? " tile--next" : "");
+  const photo = document.createElement("div"); photo.className = "tile__photo";
   if (q.apercu?.url && st !== "next") {
-    // animated GIFs keep their animation (served as is); images cropped to 5:4 WebP
-    img.src = q.apercu.ext === "gif" ? q.apercu.url : imageUrl(q.apercu, { width: 720, height: 576 });
-    if (q.apercu.ext !== "gif") { // the polaroid photo is 280 px wide on every screen
-      img.srcset = [360, 560].map((w) => `${imageUrl(q.apercu, { width: w, height: w * 4 / 5 })} ${w}w`).join(", ") + `, ${img.src} 720w`;
-      img.sizes = "376px";
-    }
-    img.alt = q.apercu.alt || "";
-    if (index > 3) img.loading = "lazy";
-    if (q.apercu.lqip) li.querySelector(".polaroid__photo").style.setProperty("--lqip", `url("${q.apercu.lqip}")`);
-  } else {
-    img.remove();
-  }
-
-  const link = li.querySelector('[data-field="lien"]');
-  if (q.lien && st !== "next") { link.href = q.lien; link.setAttribute("aria-label", t("quests.viewAria", { t: q.titre })); }
-  else link.remove();
-  return li;
+    const img = document.createElement("img");
+    img.src = q.apercu.ext === "gif" ? q.apercu.url : imageUrl(q.apercu, { width: 480, height: 384 });
+    img.alt = ""; img.decoding = "async"; img.width = 480; img.height = 384;
+    photo.append(img);
+    if (q.apercu.lqip) photo.style.setProperty("--lqip", `url("${q.apercu.lqip}")`);
+  } else photo.textContent = "?";
+  const n = document.createElement("span"); n.className = "tile__n"; n.textContent = `[${String(index + 1).padStart(2, "0")}]`;
+  const cap = document.createElement("p"); cap.className = "tile__cap";
+  const icon = document.createElement("span"); icon.className = `status-icon status-icon--${st}`;
+  const title = document.createElement("span"); title.textContent = q.titre;
+  cap.append(icon, title);
+  el.append(photo, n, cap);
+  if (q.slug) el.dataset.open = `quest.html?q=${encodeURIComponent(q.slug)}`;
+  return el;
 }
 
-// keep the middle column free for the note (its real height)
-function reserveNote() { grid.style.setProperty("--note-h", `${note.offsetHeight + 24}px`); }
+// ---------- layout: scatter the tiles on a grid of cells, one jittered tile per cell ----------
+function build() {
+  vw = stage.clientWidth; vh = stage.clientHeight;
+  const small = vw < 640;
+  const cw = small ? Math.max(150, vw * 0.4) : Math.min(340, Math.max(210, vw * 0.19)), ch = cw * 0.86;
+  const tw = cw * 0.62, th = tw * 0.8;
+  k = (small ? 0.5 : LENS * 3.3);
+  m = cw;
+  world.style.setProperty("--cw", `${cw}px`);
+  world.style.setProperty("--tw", `${tw}px`); world.style.setProperty("--th", `${th}px`);
+  world.style.setProperty("--hw", `${cw * 1.9}px`); world.style.setProperty("--hh", `${ch * 1.9}px`);
 
-// Red string: note pin first, then every polaroid pin in order, with a slight sag.
-// (not recomputed while the cards are still flying in)
-let animating = false;
-function drawString() {
-  if (animating) return;
-  const pins = [note, ...grid.querySelectorAll(".polaroid:not(.polaroid--loading) .polaroid__card")].map((el) => el.querySelector("[data-pin]")).filter(Boolean);
-  if (pins.length < 2) { stringPath.setAttribute("d", ""); return; }
-  const b = board.getBoundingClientRect();
-  // the string is tied around the head of each wooden pin
-  const pts = pins.map((p) => { const r = p.getBoundingClientRect(); return [r.left + r.width * 0.4 - b.left, r.top + r.height * 0.28 - b.top]; });
-  // order: note → left column top → right column top → … (reading order is already zig-zag)
-  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
-    const sag = Math.min(40, Math.hypot(x1 - x0, y1 - y0) * 0.06);
-    d += ` Q${((x0 + x1) / 2).toFixed(1)} ${((y0 + y1) / 2 + sag).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-  }
-  stringSvg.setAttribute("viewBox", `0 0 ${b.width} ${b.height}`);
-  stringPath.setAttribute("d", d);
-}
+  const words = t("quests.words").split("|");
+  const need = Math.max(quests.length, 8) + words.length + 4; // + the 2×2 cells of the title
+  const R = Math.max(4, Math.ceil(Math.sqrt(need / 1.4))), C = Math.max(4, Math.ceil(need / R));
+  const c0 = Math.floor(C / 2) - 1, r0 = Math.floor(R / 2) - 1;
+  const rand = rng(7);
+  const free = [];
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (!(c >= c0 && c <= c0 + 1 && r >= r0 && r <= r0 + 1)) free.push([c, r]);
+  for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; }
+  const tileCount = free.length - words.length;
+  const kinds = [...Array.from({ length: tileCount }, (_, i) => ({ type: "tile", q: i % quests.length })), ...words.map((w) => ({ type: "word", w }))];
+  for (let i = kinds.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
 
-// Entrance: the note is pinned, polaroids drop and pin one by one, then the string is drawn.
-function animateBoard(cards) {
-  drawString();
-  if (reduceMotion || !window.gsap) return;
-  const len = stringPath.getTotalLength?.() || 0;
-  gsap.set(stringPath, { strokeDasharray: len, strokeDashoffset: len });
-  animating = true;
-  const tl = gsap.timeline({ delay: 0.1, onComplete: () => { animating = false; drawString(); } });
-  tl.from(note, { y: -60, autoAlpha: 0, rotation: -8, duration: 0.6, ease: "back.out(1.6)" })
-    .from(note.querySelector("[data-pin]"), { y: -30, scale: 2, autoAlpha: 0, duration: 0.25, ease: "back.out(3)" }, "-=0.15");
-  cards.forEach((li, i) => {
-    const card = li.querySelector(".polaroid__card");
-    const side = i % 2 ? 1 : -1;
-    tl.from(card, { y: -80, autoAlpha: 0, rotation: side * 16, duration: 0.45, ease: "power2.in", onStart: () => play("paper") }, i === 0 ? "-=0.1" : "-=0.28")
-      .from(card.querySelector("[data-pin]"), { y: -24, scale: 2, autoAlpha: 0, duration: 0.2, ease: "back.out(3)" }, "-=0.05")
-      .from(card.querySelector(".polaroid__label"), { scaleX: 0, duration: 0.25, ease: "power2.out" }, "-=0.1");
+  P = { w: C * cw, h: R * ch };
+  hero = { x: (c0 + 1) * cw, y: (r0 + 1) * ch };
+  items = [{ type: "hero", x: hero.x, y: hero.y }];
+  kinds.forEach((kind, i) => {
+    const [c, r] = free[i];
+    const jx = (rand() - 0.5) * (cw - tw) * 0.8, jy = (rand() - 0.5) * (ch - th) * 0.8;
+    items.push({ ...kind, x: (c + 0.5) * cw + jx, y: (r + 0.5) * ch + jy, rot: (rand() - 0.5) * 5 });
   });
-  tl.to(stringPath, { strokeDashoffset: 0, duration: Math.min(2.4, 0.5 + cards.length * 0.3), ease: "power1.inOut" }, "-=0.1")
-    .set(stringPath, { clearProps: "strokeDasharray,strokeDashoffset" });
+
+  // one DOM node per visible copy of each item (the wall repeats every period)
+  const nx = Math.ceil((vw + 2 * m) / P.w), ny = Math.ceil((vh + 2 * m) / P.h);
+  els = [];
+  const frag = document.createDocumentFragment();
+  for (const item of items) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    let el;
+    if (item.type === "hero") { el = heroTpl.content.firstElementChild.cloneNode(true); el.querySelector("[data-count]").textContent = quests.length; }
+    else if (item.type === "word") { el = document.createElement("span"); el.className = "word"; el.textContent = item.w; }
+    else { el = tileEl(quests[item.q], item.q); el.querySelector(".tile__photo").style.setProperty("--rot", `${item.rot.toFixed(2)}deg`); }
+    frag.append(el);
+    els.push({ el, item, i, j });
+  }
+  world.replaceChildren(frag);
+  addMarkers(world);
 }
 
-function showMessage(title, hint, retry) {
-  const card = document.createElement("li");
-  card.className = "board__message";
-  const titleEl = document.createElement("p"); titleEl.textContent = title;
-  const h = document.createElement("p"); h.className = "board__message-hint"; h.textContent = hint;
-  card.append(titleEl, h);
-  if (retry) {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "works__retry"; b.textContent = t("works.retry");
-    b.addEventListener("click", load, { once: true });
-    card.append(b);
+// ---------- fisheye render ----------
+function render() {
+  const cx = vw / 2, cy = vh / 2, D = 1.25;
+  for (const e of els) {
+    const { item } = e;
+    const x = mod(item.x + ox + m, P.w) - m + e.i * P.w;
+    const y = mod(item.y + oy + m, P.h) - m + e.j * P.h;
+    const nxv = (x - cx) / cx, nyv = (y - cy) / cy;
+    const d = Math.hypot(nxv, nyv) / D;
+    const f = (k + 1) / (k * d + 1);                 // radial push: the centre spreads apart, the edges stay put
+    const s = Math.pow((k + 1) / ((k * d + 1) ** 2), 0.6); // local scale of the lens
+    const g = 1 + (f - 1) * 0.4;                      // softer push so the middle stays dense
+    const px = cx + nxv * g * cx, py = cy + nyv * g * cy;
+    const off = px < -m * 1.5 || px > vw + m * 1.5 || py < -m * 1.5 || py > vh + m * 1.5;
+    if (off !== e.off) { e.off = off; e.el.style.visibility = off ? "hidden" : ""; }
+    if (off) continue;
+    e.el.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-50%) scale(${s.toFixed(3)})`;
+    if (item.type === "tile") { e.el.style.zIndex = Math.round(s * 100); e.el.style.setProperty("--cap", smooth(1.18, 1.4, s).toFixed(2)); }
   }
-  grid.replaceChildren(card);
-  drawString();
+}
+
+function frame(now) {
+  const dt = Math.min(48, now - last) / 16.667; last = now;
+  if (!drag) {
+    ox += vx * dt; oy += vy * dt;
+    const decay = Math.pow(INERTIA, dt);
+    vx *= decay; vy *= decay;
+  }
+  render();
+  if (drag || Math.abs(vx) > 0.04 || Math.abs(vy) > 0.04) requestAnimationFrame(frame);
+  else running = false;
+}
+function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+function touched() { hint.classList.add("is-gone"); }
+
+// ---------- input ----------
+let drag = null;
+stage.addEventListener("pointerdown", (e) => {
+  if (e.button > 0) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, target: e.target, t: e.timeStamp };
+  vx = vy = 0;
+  stage.setPointerCapture(e.pointerId);
+  wake();
+});
+stage.addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) { drag.moved = true; stage.classList.add("is-dragging"); touched(); }
+  ox += dx; oy += dy;
+  const dt = Math.max(1, e.timeStamp - drag.t) / 16.667;
+  vx = vx * 0.6 + (dx / dt) * 0.4; vy = vy * 0.6 + (dy / dt) * 0.4; // smoothed release velocity
+  drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp;
+});
+function release(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag; drag = null;
+  stage.classList.remove("is-dragging");
+  if (reduceMotion || e.type === "pointercancel") vx = vy = 0;
+  if (!d.moved) { // a tap: open the quest under the finger
+    vx = vy = 0;
+    const tile = d.target.closest?.(".tile[data-open]");
+    if (tile) { play("paper"); location.href = tile.dataset.open; }
+  }
+  wake();
+}
+stage.addEventListener("pointerup", release);
+stage.addEventListener("pointercancel", release);
+stage.addEventListener("dragstart", (e) => e.preventDefault());
+stage.addEventListener("wheel", (e) => {
+  e.preventDefault(); touched();
+  ox -= e.deltaX * WHEEL; oy -= e.deltaY * WHEEL; // the wall follows the gesture, like a map
+  wake();
+}, { passive: false });
+stage.addEventListener("keydown", (e) => {
+  const dir = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+  if (!dir) return;
+  e.preventDefault(); touched();
+  if (reduceMotion) { ox += dir[0] * 120; oy += dir[1] * 120; } else { vx += dir[0] * 14; vy += dir[1] * 14; }
+  wake();
+});
+// soft paper sound when the pointer moves onto another photo
+stage.addEventListener("mouseover", (e) => {
+  if (window.matchMedia("(hover: none)").matches || drag) return;
+  const c = e.target.closest?.(".tile");
+  if (c && !c.contains(e.relatedTarget)) play("paper");
+});
+
+// ---------- loading ----------
+function showMessage(title, text, retry) {
+  message.replaceChildren();
+  const a = document.createElement("p"); a.textContent = title;
+  const b = document.createElement("p"); b.textContent = text;
+  message.append(a, b);
+  if (retry) {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "works__retry"; btn.textContent = t("works.retry");
+    btn.addEventListener("click", load, { once: true });
+    message.append(btn);
+  }
+  message.hidden = false;
+  hint.classList.add("is-gone");
 }
 
 async function load() {
   status.textContent = t("quests.loading");
-  grid.setAttribute("aria-busy", "true");
+  message.hidden = true;
   try {
-    let quests = await sanityQuery(QUERY);
-    // Preview only: quests.html?demo=6 shows placeholder polaroids to see the board layout.
+    quests = await sanityQuery(QUERY);
+    // Preview only: quests.html?demo=6 shows placeholder tiles to see the wall layout.
     const demo = parseInt(new URLSearchParams(location.search).get("demo"), 10);
     if (!quests.length && demo > 0) {
       const st = ["done", "in-progress", "next"];
-      quests = Array.from({ length: demo }, (_, i) => ({ _id: `demo-${i}`, slug: `demo-${i}`, titre: `Experiment ${i + 1}`, statut: st[i % 3], description: "Placeholder — add your quests in Sanity.", outils: ["GSAP"] }));
+      quests = Array.from({ length: demo }, (_, i) => ({ _id: `demo-${i}`, slug: `demo-${i}`, titre: `Experiment ${i + 1}`, statut: st[i % 3], description: "Placeholder", outils: [] }));
     }
-    grid.setAttribute("aria-busy", "false");
-    count.textContent = quests.length;
     if (!quests.length) {
       showMessage(t("quests.emptyTitle"), t("quests.emptyText"));
       status.textContent = t("quests.empty");
       return;
     }
-    const cards = quests.map(buildQuest);
-    grid.replaceChildren(...cards);
+    // list for keyboard and screen-reader users (the wall itself is decorative for them)
+    indexList.replaceChildren(...quests.map((q) => {
+      const li = document.createElement("li"), a = document.createElement(q.slug ? "a" : "span");
+      if (q.slug) a.href = `quest.html?q=${encodeURIComponent(q.slug)}`;
+      a.textContent = `${q.titre} — ${STATUS_LABEL[q.statut] || STATUS_LABEL["in-progress"]}`;
+      li.append(a); return li;
+    }));
     status.textContent = "";
-    reserveNote();
-    addMarkers(grid);
     await document.fonts.ready;
-    reserveNote();
-    animateBoard(cards);
+    build();
+    ox = vw / 2 - hero.x; oy = vh / 2 - hero.y; // start with the title under the lens
+    render();
+    lab.classList.add("is-ready");
   } catch (err) {
     console.error("[quests] Sanity fetch failed:", err);
-    grid.setAttribute("aria-busy", "false");
     showMessage(t("quests.errorTitle"), t("works.checkConnection"), true);
     status.textContent = t("quests.error");
   }
 }
 
-// redraw the string when the layout changes
-if ("ResizeObserver" in window) new ResizeObserver(() => { reserveNote(); drawString(); }).observe(board);
-grid.addEventListener("transitionend", drawString);
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (quests.length) { build(); render(); } }, 150);
+});
 
 addMarkers();
 initSoundToggle();
-// clicking anywhere on a polaroid opens its detail page (the title link stays the
-// keyboard / screen-reader entry point; the external "View experiment" link keeps working)
-grid.addEventListener("click", (e) => {
-  if (e.target.closest("a")) return;
-  const open = e.target.closest(".polaroid")?.querySelector(".polaroid__open[href]");
-  if (open) location.href = open.href;
-});
-// phones: no hover, so the paper flap plays when a card is touched
-if (window.matchMedia("(hover: none)").matches) {
-  grid.addEventListener("pointerdown", (e) => { if (e.target.closest(".polaroid:not(.polaroid--loading)")) play("paper"); }, { passive: true });
-}
-grid.addEventListener("mouseover", (e) => {
-  if (e.sourceCapabilities?.firesTouchEvents || window.matchMedia("(hover: none)").matches) return; // taps: handled above
-  const c = e.target.closest(".polaroid:not(.polaroid--loading)");
-  if (c && !c.contains(e.relatedTarget)) play("paper");
-});
-reserveNote();
 load();

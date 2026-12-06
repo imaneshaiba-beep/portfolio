@@ -41,11 +41,10 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/works.css">
   <link rel="stylesheet" href="css/quests.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <link rel="stylesheet" href="css/lab.css">
   <script type="module" src="js/quests.js"></script>
 </head>
-<body class="page-works page-quests">
+<body class="page-works page-quests page-lab">
   <a class="skip-link" href="#quests-title" data-i18n="skip.quests">Skip to quests</a>
 
   <header class="page-header">
@@ -56,45 +55,19 @@
     <a class="tape-link tape-link--contact" href="mailto:imane.shaiba@outlook.com"><span class="tape-link__text">Contact</span></a>
   </p>
 
-  <main class="quests">
+  <main class="lab" data-lab>
     <h1 class="sr-only" id="quests-title" data-i18n="quests.h1">Side quests — the lab</h1>
     <p class="works__status" id="quests-status" role="status" data-status data-i18n="quests.loading">Loading quests…</p>
 
-    <!-- Vision board: a pinned note in the middle, one polaroid per experiment around it,
-         a red string from pin to pin (drawn by js/quests.js). Content from Sanity `quest`. -->
-    <div class="board" data-board>
-      <svg class="board__string" data-string aria-hidden="true"><path data-string-path/></svg>
-
-      <section class="board__note" aria-labelledby="quests-note-title">
-        <img class="board__note-cardboard" src="assets/img/quests/cardboard.webp" srcset="assets/img/quests/cardboard-xs.webp 110w, assets/img/quests/cardboard-m.webp 219w, assets/img/quests/cardboard-l.webp 329w, assets/img/quests/cardboard.webp 438w" sizes="(max-width: 52rem) min(92vw, 754px), 426px" alt="" width="438" height="344" aria-hidden="true">
-        <span class="pin" data-pin aria-hidden="true"></span>
-        <img class="board__note-tape board__note-tape--left" src="assets/img/quests/tape-kraft-1.webp" srcset="assets/img/quests/tape-kraft-1-xs.webp 75w, assets/img/quests/tape-kraft-1-m.webp 150w, assets/img/quests/tape-kraft-1-l.webp 225w, assets/img/quests/tape-kraft-1.webp 300w" sizes="104px" alt="" width="300" height="157" aria-hidden="true">
-        <img class="board__note-tape board__note-tape--right" src="assets/img/quests/tape-kraft-1.webp" srcset="assets/img/quests/tape-kraft-1-xs.webp 75w, assets/img/quests/tape-kraft-1-m.webp 150w, assets/img/quests/tape-kraft-1-l.webp 225w, assets/img/quests/tape-kraft-1.webp 300w" sizes="104px" alt="" width="300" height="157" aria-hidden="true">
-        <img class="board__note-star" src="assets/img/quests/star-chrome-l.webp" srcset="assets/img/quests/star-chrome-l-xs.webp 40w, assets/img/quests/star-chrome-l-m.webp 80w, assets/img/quests/star-chrome-l-l.webp 120w, assets/img/quests/star-chrome-l.webp 160w" sizes="68px" alt="" width="160" height="144" aria-hidden="true">
-        <p class="board__note-kicker"><span data-i18n="quests.kicker">The lab · </span><span data-count>…</span><span data-i18n="quests.kickerAfter"> quests</span></p>
-        <h2 class="board__note-title" id="quests-note-title" data-i18n-html="quests.noteTitle">Side<br>quests</h2>
-        <p class="board__note-text" data-i18n="quests.noteText">Every day, I try a new tool or learn a new technique, and it never stops.</p>
-        <p class="board__note-sub" data-i18n="quests.noteSub">Where I test things.</p>
-        <ul class="board__legend" aria-label="Status" data-i18n-aria="quests.statusGroup">
-          <li><span class="status-icon status-icon--done" aria-hidden="true"></span><span data-i18n="status.done">Quest complete</span></li>
-          <li><span class="status-icon status-icon--in-progress" aria-hidden="true"></span><span data-i18n="status.in-progress">In progress</span></li>
-          <li><span class="status-icon status-icon--next" aria-hidden="true"></span><span data-i18n="status.next">Next quest</span></li>
-        </ul>
-      </section>
-
-      <ul class="board__quests" data-grid aria-busy="true" aria-labelledby="quests-title">
-        <li class="polaroid polaroid--loading" aria-hidden="true"><span class="skeleton skeleton--image"></span><span class="skeleton skeleton--line"></span></li>
-        <li class="polaroid polaroid--loading" aria-hidden="true"><span class="skeleton skeleton--image"></span><span class="skeleton skeleton--line"></span></li>
-        <li class="polaroid polaroid--loading" aria-hidden="true"><span class="skeleton skeleton--image"></span><span class="skeleton skeleton--line"></span></li>
-        <li class="polaroid polaroid--loading" aria-hidden="true"><span class="skeleton skeleton--image"></span><span class="skeleton skeleton--line"></span></li>
-      </ul>
-
-      <!-- decoration (scrapbook stickers + hand-drawn doodles) -->
-      <img class="board__deco board__deco--coffee" src="assets/img/home/coffee-stain.webp" srcset="assets/img/home/coffee-stain-xs.webp 148w, assets/img/home/coffee-stain-m.webp 296w, assets/img/home/coffee-stain-l.webp 444w, assets/img/home/coffee-stain.webp 592w" sizes="240px" loading="lazy" decoding="async" alt="" width="592" height="598" aria-hidden="true">
-      <img class="board__deco board__deco--button-star" src="assets/img/quests/button-star-red.webp" srcset="assets/img/quests/button-star-red-xs.webp 35w, assets/img/quests/button-star-red-m.webp 70w, assets/img/quests/button-star-red-l.webp 105w, assets/img/quests/button-star-red.webp 140w" sizes="60px" loading="lazy" decoding="async" alt="" width="140" height="137" aria-hidden="true">
-      <img class="board__deco board__deco--star-m" src="assets/img/quests/star-chrome-m.webp" srcset="assets/img/quests/star-chrome-m-xs.webp 30w, assets/img/quests/star-chrome-m-m.webp 60w, assets/img/quests/star-chrome-m-l.webp 90w, assets/img/quests/star-chrome-m.webp 120w" sizes="48px" loading="lazy" decoding="async" alt="" width="120" height="122" aria-hidden="true">
-      <img class="board__deco board__deco--flower" src="assets/img/home/button-flower-frosted.webp" srcset="assets/img/home/button-flower-frosted-xs.webp 66w, assets/img/home/button-flower-frosted-m.webp 133w, assets/img/home/button-flower-frosted-l.webp 199w, assets/img/home/button-flower-frosted.webp 265w" sizes="72px" loading="lazy" decoding="async" alt="" width="265" height="255" aria-hidden="true">
+    <!-- Infinite fisheye wall: the quests are scattered tiles on a canvas that wraps on both axes
+         (drag, wheel, arrow keys). Drawn by js/quests.js; content from Sanity `quest`.
+         The list below is the keyboard / screen-reader way in. -->
+    <div class="lab__stage" data-stage role="region" tabindex="0" aria-labelledby="quests-title" aria-describedby="lab-hint">
+      <div class="lab__world" data-world aria-hidden="true"></div>
     </div>
+    <ul class="lab__index" data-index aria-label="Quests" data-i18n-aria="quests.list"></ul>
+    <p class="lab__hint" id="lab-hint" data-hint><span data-i18n="quests.hint">Drag, scroll or use the arrow keys</span></p>
+    <div class="lab__message" data-message hidden></div>
   </main>
 
   <a class="page-header__back back-link ui-home-corner" href="index.html">
@@ -127,24 +100,18 @@
     </a>
   </nav>
 
-  <!-- One experiment = one pinned polaroid (title on a strip of tape, handwritten caption). -->
-  <template id="quest-template">
-    <li class="polaroid">
-      <img class="polaroid__scrap" data-scrap alt="" width="398" height="320" aria-hidden="true">
-      <img class="polaroid__tape" src="assets/img/quests/tape-kraft-5.webp" srcset="assets/img/quests/tape-kraft-5-xs.webp 35w, assets/img/quests/tape-kraft-5-m.webp 70w, assets/img/quests/tape-kraft-5-l.webp 105w, assets/img/quests/tape-kraft-5.webp 140w" sizes="38px" alt="" width="140" height="359" aria-hidden="true">
-      <article class="polaroid__card">
-        <span class="pin" data-pin aria-hidden="true"></span>
-        <h3 class="polaroid__label"><a class="polaroid__open" data-field="titre"></a></h3>
-        <span class="polaroid__number" data-field="numero" aria-hidden="true"></span>
-        <div class="polaroid__photo"><img data-field="apercu" alt="" width="720" height="576" decoding="async"><span class="polaroid__soon" data-i18n="quests.soon">Coming soon</span></div>
-        <div class="polaroid__caption">
-          <p class="polaroid__title" aria-hidden="true"><span class="folder__title-mark" data-field="titre"></span></p>
-          <p class="polaroid__line"><span class="status-icon" data-field="statut-icon" aria-hidden="true"></span><span class="sr-only" data-field="statut"></span><span data-field="description"></span></p>
-          <p class="polaroid__tools" data-field="outils"></p>
-          <a class="polaroid__link" data-field="lien" target="_blank" rel="noopener" data-marker="fluo" data-i18n="quests.view">View experiment →</a>
-        </div>
-      </article>
-    </li>
+  <!-- Centre of the wall: the title, repeated with the grid (filled by js/quests.js). -->
+  <template id="hero-template">
+    <div class="hero">
+      <p class="hero__kicker"><span data-i18n="quests.kicker">The lab · </span><span data-count>…</span><span data-i18n="quests.kickerAfter"> quests</span></p>
+      <p class="hero__title"><span class="hero__side">Side</span><span class="hero__quests">quests</span><span class="hero__plus" aria-hidden="true">+</span></p>
+      <p class="hero__text" data-i18n="quests.noteSub">Where I test things.</p>
+      <ul class="hero__legend">
+        <li><span class="status-icon status-icon--done"></span><span data-i18n="status.done">Quest complete</span></li>
+        <li><span class="status-icon status-icon--in-progress"></span><span data-i18n="status.in-progress">In progress</span></li>
+        <li><span class="status-icon status-icon--next"></span><span data-i18n="status.next">Next quest</span></li>
+      </ul>
+    </div>
   </template>
 </body>
 </html>
