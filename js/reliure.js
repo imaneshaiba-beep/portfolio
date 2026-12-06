@@ -105,7 +105,6 @@ function textPage(q, i) {
   const st = STATUS_LABEL[q.statut] ? q.statut : "in-progress";
   const links = el("div", "links");
   if (q.lien && st !== "next") links.append(el("a", "", { href: q.lien, target: "_blank", rel: "noopener", text: t("quests.view") }));
-  if (q.slug) links.append(el("a", "", { href: `quest.html?q=${encodeURIComponent(q.slug)}`, text: t("quests.details") }));
   const body = el("div", "body", {}, [
     el("p", "line", {}, [el("span", `status-icon status-icon--${st}`, { "aria-hidden": "true" }), el("span", "", {}, [el("span", "sr-only", { text: `${STATUS_LABEL[st]}: ` }), q.description || ""])]),
     (q.outils || []).length ? el("p", "tools", { text: q.outils.join(" · ") }) : null,

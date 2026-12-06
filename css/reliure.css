@@ -121,7 +121,14 @@
 @media (prefers-reduced-motion: reduce) { .book__btn { transition: none; } }
 
 /* ---------- the cover (the book arrives closed) ---------- */
-.face--cover { background: #cfae82 url("../assets/img/home/paper-kraft-intro.webp") center / cover; box-shadow: inset 0 0 calc(var(--u) * 28) rgb(70 40 15 / .35); }
+.face--cover {
+  /* clean kraft cardboard: flat colour, a soft light from the top left, fine grain (no photo texture) */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .13 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 90% at 20% 10%, #d6b588 0%, #c7a272 55%, #b88f5f 100%);
+  background-blend-mode: multiply, normal;
+  box-shadow: inset 0 0 calc(var(--u) * 22) rgb(90 55 20 / .28), inset calc(var(--u) * 1.5) 0 0 rgb(255 255 255 / .25);
+}
 .face--cover::before { z-index: 1; }
 .face--cover::after { z-index: 6; }
 .pg--cover { z-index: 2; }
