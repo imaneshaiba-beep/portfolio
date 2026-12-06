@@ -31,7 +31,7 @@ function el(tag, cls, attrs = {}, children = []) {
   n.append(...[].concat(children).filter(Boolean));
   return n;
 }
-const sticker = (name, w, h) => el("img", "sticker", { src: `${IMG}${name}.webp`, alt: "", width: w, height: h, "aria-hidden": "true", draggable: "false", loading: "lazy" });
+const sticker = (name, w, h) => el("img", "sticker", { src: `${IMG}${name}.webp`, alt: "", width: w, height: h, "aria-hidden": "true", draggable: "false" });
 const tape = (cls = "") => el("img", `tape ${cls}`.trim(), { src: "assets/img/home/tape-kraft.webp", alt: "", width: 300, height: 157, "aria-hidden": "true", draggable: "false" });
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -249,3 +249,4 @@ async function load() {
 }
 initSoundToggle();
 load();
+if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__bookPos = (v) => { cancelAnimationFrame(raf); pos = v; render(); }; // local debugging only

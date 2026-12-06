@@ -70,7 +70,7 @@
 .pg--photo .shot { left: calc(var(--u) * 24); top: calc(var(--u) * 62); width: calc(var(--u) * 252); margin: 0; padding: calc(var(--u) * 9) calc(var(--u) * 9) calc(var(--u) * 38); background: #fff; rotate: -2.2deg; box-shadow: 0 calc(var(--u) * 7) calc(var(--u) * 16) rgb(41 28 18 / .22), 0 1px 2px rgb(41 28 18 / .15); }
 .pg--photo .shot img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; background: #e9e6df; -webkit-user-drag: none; pointer-events: none; }
 .pg--photo .shot .soon { display: grid; place-items: center; aspect-ratio: 5 / 4; background: #ece8df; font-family: var(--font-handwritten); font-size: calc(var(--u) * 22); color: var(--color-ink-muted); }
-.pg--photo .shot .tape { left: 50%; top: calc(var(--u) * -17); translate: -50% 0; rotate: 90deg; width: calc(var(--u) * 52); }
+.pg--photo .shot .tape { left: 50%; top: calc(var(--u) * -9); translate: -50% 0; rotate: -3deg; width: calc(var(--u) * 54); }
 .pg--photo .shot .pin { left: calc(var(--u) * -5); top: calc(var(--u) * -14); background-image: url("../assets/img/quests/pin-wood-1.webp"); rotate: -10deg; }
 .pg--photo .num { right: calc(var(--u) * 26); bottom: calc(var(--u) * 24); font-family: var(--font-handwritten); font-size: calc(var(--u) * 78); line-height: 1; opacity: .92; }
 .pg--photo .sticker { left: calc(var(--u) * 30); bottom: calc(var(--u) * 40); width: calc(var(--u) * 46); rotate: -10deg; }
@@ -88,7 +88,7 @@
 .pg--text .links a { justify-self: start; font-size: calc(var(--u) * 11); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; cursor: pointer; }
 .pg--text .links a:hover, .pg--text .links a:focus-visible { background: var(--color-highlight); }
 .pg--text .sticker { right: calc(var(--u) * 28); bottom: calc(var(--u) * 28); width: calc(var(--u) * 50); rotate: 12deg; }
-.pg--text .tape { right: calc(var(--u) * -10); top: calc(var(--u) * 14); rotate: 36deg; width: calc(var(--u) * 54); }
+.pg--text .tape { left: calc(var(--u) * -12); top: calc(var(--u) * 12); rotate: -38deg; width: calc(var(--u) * 54); }
 
 /* intro page (left, first spread) */
 .pg--intro .kicker { left: 0; right: 0; top: calc(var(--u) * 40); text-align: center; font-size: calc(var(--u) * 10); letter-spacing: .14em; text-transform: uppercase; color: var(--color-ink-muted); }
