@@ -36,6 +36,11 @@ const tape = (cls = "") => el("img", `tape ${cls}`.trim(), { src: "assets/img/ho
 const pad = (n) => String(n).padStart(2, "0");
 // laptop mockups that replace the Sanity cover for these quests
 const mockup = (slug = "") => { const m = slug.match(/gesture|tactus|memory/i); return m ? `${IMG}preview-${m[0].toLowerCase()}-mockup.jpg` : ""; };
+const MOCKUP_ALT = {
+  gesture: "Gesture Lab on a laptop: a glossy iridescent 3D shape on a white page",
+  tactus: "Tactus on a tablet with a keyboard: the word Tactus in white on black",
+  memory: "Horizontal Memory on a phone: a black and white photo with its date and caption",
+};
 
 // phones held upright: one page at a time, so each sheet takes two steps (look right, then turn)
 const phone = window.matchMedia("(max-width: 52rem) and (orientation: portrait)");
@@ -66,7 +71,7 @@ function photoPage(q, i) {
     const img = el("img", "", { alt: q.apercu.alt || "", width: 720, height: 576, decoding: "async", draggable: "false" });
     img.src = q.apercu.ext === "gif" ? q.apercu.url : imageUrl(q.apercu, { width: 720, height: 576 });
     const m = mockup(q.slug);
-    if (m) img.src = m;
+    if (m) { img.src = m; img.alt = MOCKUP_ALT[m.match(/preview-(\w+)-/)[1]]; }
     if (i > 1) img.loading = "lazy";
     fig.prepend(img);
   } else fig.prepend(el("div", "soon", { text: t("quests.soon") }));
