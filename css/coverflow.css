@@ -1,0 +1,96 @@
+/* Quests — DA 4 "coverflow": the quests are paper prints in a fan, the one in the middle flat and the rest
+   turned away in perspective (js/quests.js). Same kit as the home page: torn paper, tape, pixel stickers. */
+
+.page-cf { overflow: hidden; height: var(--vh); overscroll-behavior: none; }
+.page-cf .page-header { position: relative; z-index: 5; pointer-events: none; }
+.page-cf .page-header a { pointer-events: auto; }
+.page-cf .ui-home-corner { display: none; } /* the site name links home */
+.page-cf .ui-legal-corner { position: fixed; right: var(--edge); bottom: clamp(1rem, 3.33vh, 2.25rem); z-index: 55; margin: 0; }
+
+.cf {
+  position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center;
+  padding: clamp(3.6rem, 8vh, 4.8rem) 0 clamp(9.5rem, 21vh, 11rem);
+}
+
+/* ---------- filter: a torn strip of paper, the active word gets the orange highlighter ---------- */
+.cf__filter[hidden] { display: none; }
+.cf__filter {
+  position: relative; z-index: 4; display: flex; gap: .2rem; padding: .85rem 1.6rem .95rem;
+  background: url("../assets/img/home/torn-paper-grid-beige.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 .3rem .5rem rgb(41 28 18 / .18));
+}
+.cf__chip {
+  position: relative; padding: .25rem .9rem; border: 0; background: none; cursor: pointer; font: 1rem/1.3 var(--font-body); color: var(--color-ink);
+}
+.cf__chip::before { content: ""; position: absolute; inset: .2rem .35rem; z-index: -1; background: var(--color-highlight); border-radius: 3px; rotate: -1.5deg; scale: 0 1; transform-origin: left; transition: scale .3s cubic-bezier(.2, .8, .2, 1); }
+.cf__chip[aria-pressed="true"]::before { scale: 1 1; }
+.cf__chip:hover:not([aria-pressed="true"])::before { scale: .35 1; }
+.cf__chip small { color: var(--color-ink-muted); font-size: .75rem; margin-left: .25rem; }
+
+/* ---------- the fan ---------- */
+.cf__stage {
+  z-index: 1; --cw: 24rem; position: relative; width: 100%; flex: none; height: clamp(14rem, 36vh, 25rem); margin-top: .6rem;
+  perspective: 1500px; perspective-origin: 50% 40%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.cf__stage.is-dragging { cursor: grabbing; }
+.cf__stage:focus-visible { outline-offset: -6px; }
+.cf__track { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; }
+.cf__card {
+  position: absolute; left: 50%; top: 50%; width: var(--cw); aspect-ratio: 5 / 4.55; transform-style: preserve-3d; will-change: transform; cursor: pointer;
+}
+.cf__paper {
+  position: absolute; inset: 0; padding: .7rem .7rem 2.6rem; background: #fff; border-radius: 3px;
+  box-shadow: 0 .8rem 1.6rem rgb(41 28 18 / .25), 0 1px 2px rgb(41 28 18 / .15); transition: filter .3s ease;
+}
+.cf__card:not(.is-front) .cf__paper { filter: brightness(.93) saturate(.92); }
+.cf__paper img.cf__img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; background: var(--color-paper-cream); }
+.cf__paper .cf__tape { position: absolute; left: 50%; top: -1.35rem; width: 4.4rem; translate: -50% 0; rotate: 90deg; pointer-events: none; filter: drop-shadow(0 1px 1px rgb(41 28 18 / .2)); }
+.cf__card:nth-child(odd) .cf__tape { rotate: 84deg; }
+.cf__card:nth-child(even) .cf__tape { rotate: 96deg; }
+.cf__soon {
+  width: 100%; height: 100%; display: grid; place-items: center; border: 1.5px dashed var(--color-ink-a55); font-family: var(--font-handwritten); font-size: 2rem; color: var(--color-ink-muted);
+}
+.cf__card.is-front:hover .cf__paper { box-shadow: 0 1.1rem 2rem rgb(41 28 18 / .3), 0 1px 2px rgb(41 28 18 / .15); }
+
+/* ---------- text of the quest in front ---------- */
+.cf__info { width: min(34rem, 90vw); margin-top: 1.1rem; text-align: center; display: grid; gap: .35rem; justify-items: center; }
+.cf__info.is-swap { animation: cf-in .45s cubic-bezier(.2, .8, .2, 1); }
+@keyframes cf-in { from { opacity: 0; translate: 0 .6rem; } }
+.cf__n { display: none; }
+.cf__title { margin: 0; font-family: var(--font-handwritten); font-weight: 400; font-size: clamp(1.9rem, 3.2vw, 2.6rem); line-height: 1; }
+.cf__title a { text-decoration: none; }
+.cf__status { display: inline-flex; align-items: center; gap: .5rem; font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; }
+.cf__status .status-icon { margin: 0; width: 1.05rem; height: 1.05rem; }
+.cf__desc { font-size: .9375rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cf__tools { font-size: .8125rem; color: var(--color-ink-muted); }
+.cf__tools:empty, .cf__live:not([href]), .cf__full:not([href]) { display: none; }
+.cf__links { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.4rem; margin-top: .25rem; }
+.cf__live, .cf__full { font-size: .9375rem; text-decoration: none; }
+.cf__full { text-decoration: underline; text-underline-offset: .25em; }
+
+/* ---------- dots: hand-drawn tick marks ---------- */
+.cf__ticks { display: flex; align-items: center; gap: .9rem; margin-top: .9rem; }
+.cf__arrow { width: 2.2rem; height: 2.2rem; border: 1.5px solid var(--color-ink); border-radius: 50%; background: transparent; color: var(--color-ink); font: 1.05rem/1 var(--font-body); cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.cf__arrow:hover { background: var(--color-ink); color: var(--color-page-bg); }
+.cf__dots { display: flex; align-items: flex-end; gap: .5rem; height: 2rem; }
+.cf__dot { width: .9rem; height: 1.7rem; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: end; justify-items: center; }
+.cf__dot::before { content: ""; width: 2px; height: .75rem; background: var(--color-ink-a55); border-radius: 2px; rotate: 3deg; transition: height .25s cubic-bezier(.2, .8, .2, 1), background-color .2s ease; }
+.cf__dot:nth-child(even)::before { rotate: -3deg; }
+.cf__dot[aria-current="true"]::before { height: 1.6rem; width: 3px; background: var(--color-brick); }
+.cf__dot:hover::before { height: 1.1rem; }
+
+/* ---------- stickers around the fan (decoration only) ---------- */
+.cf__deco { position: absolute; z-index: 0; height: auto; pointer-events: none; filter: drop-shadow(1px 4px 4px rgb(41 28 18 / .25)); }
+.cf__deco--sun { left: clamp(1rem, 7vw, 8rem); top: 24%; width: clamp(3.5rem, 7vw, 6.5rem); rotate: -8deg; }
+.cf__deco--plant { right: clamp(1rem, 6vw, 7rem); top: 17%; width: clamp(3.5rem, 7vw, 6rem); rotate: 6deg; }
+.cf__deco--straw { left: clamp(1rem, 11vw, 11rem); top: 58%; width: clamp(2.4rem, 4.6vw, 4rem); rotate: 14deg; }
+.cf__deco--spark { right: clamp(1.5rem, 13vw, 12rem); top: 54%; width: clamp(3rem, 5vw, 4.5rem); }
+@media (prefers-reduced-motion: no-preference) { .cf__deco--sun, .cf__deco--spark { animation: cf-float 5s ease-in-out infinite alternate; } .cf__deco--spark { animation-delay: -2s; } }
+@keyframes cf-float { to { translate: 0 -.5rem; } }
+@media (max-width: 52rem) { .cf__deco--straw, .cf__deco--spark { display: none; } }
+
+.cf__message { position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 6; width: min(26rem, 88vw); padding: 1.6rem 1.4rem; text-align: center; background: var(--color-photo-border); box-shadow: 0 .6rem 1.4rem rgb(41 28 18 / .18); font-family: var(--font-handwritten); font-size: 1.6rem; line-height: 1.2; }
+.cf__message[hidden] { display: none; }
+.cf__message p + p { margin-top: .6rem; font-family: var(--font-body); font-size: .9375rem; color: var(--color-ink-muted); }
+.cf__message .works__retry { margin-top: 1rem; }
+
+@media (prefers-reduced-motion: reduce) { .cf__info.is-swap, .cf__chip::before, .cf__dot::before { animation: none; transition: none; } }

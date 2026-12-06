@@ -59,6 +59,7 @@ const DICT = {
     "quests.statusGroup": "Status",
     "status.done": "Quest complete", "status.in-progress": "In progress", "status.next": "Next quest",
     "quests.soon": "Coming soon",
+    "quests.filter": "Filter", "quests.all": "All", "quests.prev": "Previous quest", "quests.next": "Next quest", "quests.list": "Quests", "quests.full": "Full page →", "quests.nth": "{n} of {total}",
     "quests.view": "View experiment →", "quests.viewAria": "View experiment: {t}",
     "quests.number": "Quest {n}",
     "quests.emptyTitle": "The first quest is on its way.",
@@ -128,6 +129,7 @@ const DICT = {
     "quests.noteSub": "Là où je teste des trucs.",
     "quests.statusGroup": "Statut",
     "status.done": "Quête terminée", "status.in-progress": "En cours", "status.next": "Prochaine quête",
+    "quests.filter": "Filtre", "quests.all": "Toutes", "quests.prev": "Quête précédente", "quests.next": "Quête suivante", "quests.list": "Quêtes", "quests.full": "Page complète →", "quests.nth": "{n} sur {total}",
     "quests.soon": "Prochainement", // handwritten: no accents
     "quests.view": "Voir l’expérience →", "quests.viewAria": "Voir l’expérience : {t}",
     "quests.number": "Quête {n}",
