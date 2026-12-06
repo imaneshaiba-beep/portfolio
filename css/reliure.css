@@ -57,6 +57,46 @@
 /* page edge: the stack of sheets under the right page, like in the photo */
 .book__edge { position: absolute; top: calc(var(--u) * 1.4); right: calc(var(--u) * -2.9); width: calc(var(--u) * 2.9); height: calc(100% - var(--u) * 3); background: linear-gradient(90deg, #e2e2e1, #8f8f8b); }
 /* spine: the thin dark gap between the two pages */
+.book__spine { position: absolute; top: 0; left: calc(var(--u) * 294.5); width: calc(var(--u) * 7); height: 100%; pointer-events: none; z-index: 30; opacity: var(--open, 0);
+  background: linear-gradient(90deg, #d9d7d2 0, #8a8780 10%, #1b1916 26%, #0c0b09 50%, #1b1916 74%, #8a8780 90%, #e4e2dc 100%); box-shadow: 0 0 calc(var(--u) * 2) rgb(0 0 0 / .35); }
+/* the pages dip towards the fold: a soft shadow on each side of the gap */
+.book__spine::before, .book__spine::after { content: ""; position: absolute; top: 0; height: 100%; width: calc(var(--u) * 46); pointer-events: none; }
+.book__spine::before { right: 100%; background: linear-gradient(270deg, rgb(40 30 20 / .26), rgb(40 30 20 / .09) 35%, transparent); }
+.book__spine::after { left: 100%; background: linear-gradient(90deg, rgb(40 30 20 / .26), rgb(40 30 20 / .09) 35%, transparent); }
+.book__rings { translate: calc(var(--u) * var(--sh, -146.5)) 0; }
+.book__pages { position: absolute; inset: 0; filter: drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 18) rgb(41 28 18 / .28)); perspective: calc(var(--ph) * 3.4); perspective-origin: 50% 40%; transform-style: preserve-3d; }
+
+.page, .sheet { position: absolute; top: 0; height: 100%; width: calc(var(--u) * 293); }
+.page--left { left: calc(var(--u) * 5); }
+.page--right, .sheet { left: calc(var(--u) * 298); }
+.sheet { transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+
+.face {
+  position: absolute; inset: 0; overflow: hidden; background: #f4f4f4; backface-visibility: hidden; -webkit-backface-visibility: hidden; color: #2b2420;
+  --hole-l: radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.4) at calc(100% - var(--u) * 22) var(--y), #0d0d0b 96%, transparent 100%);
+  --hole-r: radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.5) at calc(var(--u) * 22) var(--y), #33332d 96%, transparent 100%);
+}
+.face--back { transform: rotateY(180deg); }
+.face:not(.face--cover) { background: var(--grain), var(--fibres), var(--crumple), #f6f2ea; background-size: 240px 240px, 320px 320px, 520px 520px, auto; }
+.face--r:not(.face--cover) { background: var(--grain), var(--fibres), var(--crumple), linear-gradient(90deg, #f6f2ea, #f4f0e7 18%, #f1ece2); background-size: 240px 240px, 320px 320px, 520px 520px, auto; }
+/* the three punched holes (left pages: next to the right edge, right pages: next to the left edge) */
+.face::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--holes); 
+}
+.face--l { --holes: radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.4) at calc(100% - var(--u) * 22) calc(var(--u) * 47.2), #0d0d0b 96%, transparent 100%), radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.4) at calc(100% - var(--u) * 22) calc(var(--u) * 208.7), #0d0d0b 96%, transparent 100%), radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.4) at calc(100% - var(--u) * 22) calc(var(--u) * 369.2), #0d0d0b 96%, transparent 100%); }
+.face--r { --holes: radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.5) at calc(var(--u) * 22) calc(var(--u) * 48), #33332d 96%, transparent 100%), radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.5) at calc(var(--u) * 22) calc(var(--u) * 209.5), #33332d 96%, transparent 100%), radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.5) at calc(var(--u) * 22) calc(var(--u) * 370), #33332d 96%, transparent 100%); }
+/* shade while a page turns (--shade is set in js) */
+.face::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: var(--shade, 0); background: linear-gradient(90deg, rgb(0 0 0 / .42), rgb(0 0 0 / .08) 45%, rgb(255 255 255 / .28) 100%); }
+.face--back::after { background: linear-gradient(270deg, rgb(0 0 0 / .42), rgb(0 0 0 / .08) 45%, rgb(255 255 255 / .28) 100%); }
+.sheet .face { box-shadow: 0 0 calc(var(--u) * 30) rgb(0 0 0 / calc(var(--shade, 0) * .5)); }
+/* shadow of the turning page on the page under it */
+.cast { position: absolute; top: 0; height: 100%; left: calc(var(--u) * 298); width: 0; pointer-events: none; opacity: 0; }
+.book__left { position: absolute; }
+
+/* page edge: the stack of sheets under the right page, like in the photo */
+.book__edge { position: absolute; top: calc(var(--u) * 1.4); right: calc(var(--u) * -2.9); width: calc(var(--u) * 2.9); height: calc(100% - var(--u) * 3); background: linear-gradient(90deg, #e2e2e1, #8f8f8b); }
+/* spine: the thin dark gap between the two pages */
 .book__spine { position: absolute; top: 0; left: calc(var(--u) * 295.5); width: calc(var(--u) * 5); height: 100%; pointer-events: none; z-index: 4; opacity: var(--open, 0);
   background: linear-gradient(90deg, #f4f4f4 0, #8c8b89 10%, #13120e 30%, #515147 50%, #6b6b5f 70%, #b2b2a8 90%, #fffff6 100%); }
 .book__rings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; clip-path: inset(-10px -10px -10px calc(var(--u) * 296 * (1 - var(--open, 0)))); }
