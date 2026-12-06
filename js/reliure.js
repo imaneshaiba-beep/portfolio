@@ -143,10 +143,17 @@ function build(quests) {
   pagesEl.append(el("div", "book__edge", { "aria-hidden": "true" }));
   leftPage = el("div", "page page--left", { style: "opacity:0" }, [face("face--l face--blank", el("div", "pg"))]);
   pagesEl.append(leftPage);
-  pagesEl.append(el("div", "page page--right", {}, [face("face--r", endPage())]));
-  // sheet 0 = the cover (front) + the intro page (back); then one sheet per quest
-  const defs = [{ front: face("face--r face--front face--cover", coverPage(quests.length)), back: face("face--l face--back", introPage(quests.length)) }]
-    .concat(quests.map((q, i) => ({ front: face("face--r face--front", photoPage(q, i)), back: face("face--l face--back", textPage(q, i)) })));
+  pagesEl.append(el("div", "page page--right", {}, [face("face--r face--blank", el("div", "pg"))]));
+  // sheet 0 = the cover (front) + quest 1's text page (back); then every sheet = photo of quest n (front) + text of quest n+1 (back).
+  // So each spread shows ONE quest: text on the left, photo on the right; the last sheet ends on a "more soon" page.
+  const n = quests.length;
+  const defs = [];
+  for (let j = 0; j <= n; j++) {
+    defs.push({
+      front: j === 0 ? face("face--r face--front face--cover", coverPage(n)) : face("face--r face--front", photoPage(quests[j - 1], j - 1)),
+      back: j < n ? face("face--l face--back", textPage(quests[j], j)) : face("face--l face--back", endPage()),
+    });
+  }
   total = defs.length;
   sheets = defs.map((d) => {
     const sheet = el("div", "sheet", {}, [d.front, d.back]);

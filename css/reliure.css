@@ -135,6 +135,7 @@
 .pg--cover .sticker--star { right: calc(var(--u) * 22); top: calc(var(--u) * 92); width: calc(var(--u) * 46); rotate: 14deg; }
 .pg--cover .sticker--btn { left: calc(var(--u) * 20); top: calc(var(--u) * 252); width: calc(var(--u) * 42); rotate: -10deg; }
 .page--left .face--blank { background: #f4f4f4; }
+.page--right .face--blank { background: linear-gradient(90deg, #f4f4f4, #f0f0f0); }
 
 /* ---------- controls: arrows on the sides, counter at the top (the book takes the room) ---------- */
 .book__nav { position: fixed; inset: 0; pointer-events: none; display: block; }
