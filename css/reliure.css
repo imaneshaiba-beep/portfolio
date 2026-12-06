@@ -230,3 +230,9 @@
   .page-binder .dock { scale: .55; transform-origin: 50% 100%; }
   .pg--text .body { gap: calc(var(--t) * 3); margin-top: calc(var(--t) * 5); }
 }
+
+/* ---------- large screens: text column clear of the tape, description lower on the page ---------- */
+@media (min-width: 60.01rem) {
+  .pg--text { padding-left: calc(var(--u) * 46); padding-right: calc(var(--u) * 22); }
+  .pg--text .body { margin-top: calc(var(--u) * 64); }
+}
