@@ -5,12 +5,12 @@
 .page-binder { height: var(--vh); overflow: hidden; overscroll-behavior: none; }
 .page-binder .ui-home-corner { display: none; }
 .page-binder .page-header { position: relative; z-index: 6; }
-.binder-stage { position: fixed; inset: 0; display: grid; justify-items: center; align-items: start; padding-top: clamp(3.4rem, 7.5vh, 4.4rem); }
+.binder-stage { position: fixed; inset: 0; display: grid; justify-items: center; align-items: start; padding-top: clamp(3rem, 6.5vh, 3.8rem); }
 .binder-stage .works__status:not(:empty) { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: var(--color-ink-muted); font-family: var(--font-handwritten); font-size: 1.6rem; margin: 0; width: auto; height: auto; clip: auto; overflow: visible; }
 
 /* ---------- the book ---------- */
 .book {
-  --ph: min(calc(var(--vh) - 12rem), calc(95vw / 1.416));
+  --ph: min(calc(var(--vh) - 4.6rem), calc(97vw / 1.416));
   --u: calc(var(--ph) / 417.55);
   position: relative; width: calc(var(--u) * 591); height: var(--ph); touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none;
 }
@@ -117,7 +117,7 @@
 .book__count { margin: 0; min-width: 4.5rem; text-align: center; font-size: .875rem; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
 
 .ui-legal-corner { position: fixed; right: var(--edge); bottom: clamp(1rem, 3.33vh, 2.25rem); z-index: 55; margin: 0; }
-@media (max-width: 52rem) { .book { --ph: min(calc(var(--vh) - 14rem), calc(96vw / 1.416)); } }
+@media (max-width: 52rem) { .book { --ph: min(calc(var(--vh) - 8rem), calc(98vw / 1.416)); } }
 @media (prefers-reduced-motion: reduce) { .book__btn { transition: none; } }
 
 /* ---------- the cover (the book arrives closed) ---------- */
