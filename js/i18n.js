@@ -60,7 +60,7 @@ const DICT = {
     "status.done": "Quest complete", "status.in-progress": "In progress", "status.next": "Next quest",
     "quests.soon": "Coming soon",
     "quests.list": "Quests", "quests.hint": "Drag, scroll or use the arrow keys",
-    "quests.words": "every day|I try|a new tool|or learn|a technique|it never stops",
+    "quests.title": "Side quests", "quests.close": "Close", "quests.full": "Full page →",
     "quests.view": "View experiment →", "quests.viewAria": "View experiment: {t}",
     "quests.number": "Quest {n}",
     "quests.emptyTitle": "The first quest is on its way.",
@@ -131,7 +131,7 @@ const DICT = {
     "quests.statusGroup": "Statut",
     "status.done": "Quête terminée", "status.in-progress": "En cours", "status.next": "Prochaine quête",
     "quests.list": "Quêtes", "quests.hint": "Glisse, fais défiler ou utilise les flèches",
-    "quests.words": "chaque jour|j’essaie|un nouvel outil|ou une technique|et ça ne|s’arrête jamais",
+    "quests.title": "Side quests", "quests.close": "Fermer", "quests.full": "Page complète →",
     "quests.soon": "Prochainement", // handwritten: no accents
     "quests.view": "Voir l’expérience →", "quests.viewAria": "Voir l’expérience : {t}",
     "quests.number": "Quête {n}",

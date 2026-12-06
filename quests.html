@@ -66,7 +66,23 @@
       <div class="lab__world" data-world aria-hidden="true"></div>
     </div>
     <ul class="lab__index" data-index aria-label="Quests" data-i18n-aria="quests.list"></ul>
+    <p class="lab__title"><span class="lab__name" data-i18n="quests.title">Side quests</span> <span class="lab__count">· <span data-count>…</span></span></p>
     <p class="lab__hint" id="lab-hint" data-hint><span data-i18n="quests.hint">Drag, scroll or use the arrow keys</span></p>
+
+    <!-- Side sheet: details of the selected quest (filled by js/quests.js) -->
+    <aside class="fiche" data-fiche aria-labelledby="fiche-title" inert>
+      <button class="fiche__close" type="button" data-fiche-close aria-label="Close" data-i18n-aria="quests.close"><span aria-hidden="true">×</span></button>
+      <div class="fiche__photo" data-fiche-photo></div>
+      <p class="fiche__n" data-fiche-n></p>
+      <h2 class="fiche__title" id="fiche-title" data-fiche-title></h2>
+      <p class="fiche__status"><span class="status-icon" data-fiche-icon aria-hidden="true"></span><span data-fiche-status></span></p>
+      <p class="fiche__text" data-fiche-text></p>
+      <p class="fiche__tools" data-fiche-tools></p>
+      <p class="fiche__links">
+        <a class="fiche__link" data-fiche-live target="_blank" rel="noopener" data-marker="fluo" data-i18n="quests.view">View experiment →</a>
+        <a class="fiche__link" data-fiche-full data-i18n="quests.full">Full page →</a>
+      </p>
+    </aside>
     <div class="lab__message" data-message hidden></div>
   </main>
 
@@ -100,18 +116,6 @@
     </a>
   </nav>
 
-  <!-- Centre of the wall: the title, repeated with the grid (filled by js/quests.js). -->
-  <template id="hero-template">
-    <div class="hero">
-      <p class="hero__kicker"><span data-i18n="quests.kicker">The lab · </span><span data-count>…</span><span data-i18n="quests.kickerAfter"> quests</span></p>
-      <p class="hero__title"><span class="hero__side">Side</span><span class="hero__quests">quests</span><span class="hero__plus" aria-hidden="true">+</span></p>
-      <p class="hero__text" data-i18n="quests.noteSub">Where I test things.</p>
-      <ul class="hero__legend">
-        <li><span class="status-icon status-icon--done"></span><span data-i18n="status.done">Quest complete</span></li>
-        <li><span class="status-icon status-icon--in-progress"></span><span data-i18n="status.in-progress">In progress</span></li>
-        <li><span class="status-icon status-icon--next"></span><span data-i18n="status.next">Next quest</span></li>
-      </ul>
-    </div>
-  </template>
+  
 </body>
 </html>
