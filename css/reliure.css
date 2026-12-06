@@ -61,7 +61,7 @@
 /* ---------- page contents (everything is in u, so it scales with the book) ---------- */
 .pg { position: absolute; inset: 0; z-index: 1; font-size: calc(var(--u) * 11.5); line-height: 1.5; }
 .pg > * { position: absolute; }
-.pg .tape { width: calc(var(--u) * 58); height: auto; filter: drop-shadow(0 1px 1px rgb(41 28 18 / .2)); pointer-events: none; }
+.pg .tape { position: absolute; width: calc(var(--u) * 58); height: auto; filter: drop-shadow(0 1px 1px rgb(41 28 18 / .2)); pointer-events: none; }
 .pg .pin { position: absolute; width: calc(var(--u) * 17); height: calc(var(--u) * 24); translate: 0; background-size: contain; background-repeat: no-repeat; pointer-events: none; filter: drop-shadow(2px 4px 3px rgb(41 28 18 / .35)); }
 .pg .sticker { height: auto; pointer-events: none; filter: drop-shadow(1px 3px 3px rgb(41 28 18 / .3)); }
 
