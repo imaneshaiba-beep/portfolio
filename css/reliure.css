@@ -58,11 +58,7 @@
 .book__edge { position: absolute; top: calc(var(--u) * 1.4); right: calc(var(--u) * -2.9); width: calc(var(--u) * 2.9); height: calc(100% - var(--u) * 3); background: linear-gradient(90deg, #e2e2e1, #8f8f8b); }
 /* spine: the thin dark gap between the two pages */
 .book__spine { position: absolute; top: 0; left: calc(var(--u) * 294.5); width: calc(var(--u) * 7); height: 100%; pointer-events: none; z-index: 30; opacity: var(--open, 0);
-  background: linear-gradient(90deg, #d9d7d2 0, #8a8780 10%, #1b1916 26%, #0c0b09 50%, #1b1916 74%, #8a8780 90%, #e4e2dc 100%); box-shadow: 0 0 calc(var(--u) * 2) rgb(0 0 0 / .35); }
-/* the pages dip towards the fold: a soft shadow on each side of the gap */
-.book__spine::before, .book__spine::after { content: ""; position: absolute; top: 0; height: 100%; width: calc(var(--u) * 46); pointer-events: none; }
-.book__spine::before { right: 100%; background: linear-gradient(270deg, rgb(40 30 20 / .26), rgb(40 30 20 / .09) 35%, transparent); }
-.book__spine::after { left: 100%; background: linear-gradient(90deg, rgb(40 30 20 / .26), rgb(40 30 20 / .09) 35%, transparent); }
+  background: linear-gradient(90deg, #d9d7d2 0, #8a8780 10%, #1b1916 26%, #0c0b09 50%, #1b1916 74%, #8a8780 90%, #e4e2dc 100%); }
 .book__rings { translate: calc(var(--u) * var(--sh, -146.5)) 0; }
 .book__pages { position: absolute; inset: 0; filter: drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 18) rgb(41 28 18 / .28)); perspective: calc(var(--ph) * 3.4); perspective-origin: 50% 40%; transform-style: preserve-3d; }
 
