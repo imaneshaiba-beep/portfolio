@@ -52,6 +52,19 @@ function ringsSvg() {
 }
 
 /* ---------- pages ---------- */
+function coverPage(count) {
+  return el("div", "pg pg--cover", {}, [
+    el("p", "name", { text: "Shaiba Imane" }),
+    el("div", "label", { "aria-hidden": "true" }),
+    el("p", "kicker", { text: `${t("quests.kicker")}${count}${t("quests.kickerAfter")}` }),
+    el("h2", "big", { html: t("quests.noteTitle") }),
+    tape("tape--a"), tape("tape--b"),
+    el("img", "sticker sticker--star", { src: `${IMG}star-chrome-l.webp`, alt: "", width: 160, height: 144, "aria-hidden": "true", draggable: "false" }),
+    el("img", "sticker sticker--btn", { src: `${IMG}q-btn-strawberry.webp`, alt: "", width: 246, height: 270, "aria-hidden": "true", draggable: "false" }),
+    el("p", "hint", { text: t("quests.open") }),
+  ]);
+}
+
 function introPage(count) {
   const legend = ["done", "in-progress", "next"].map((s) => el("li", "", {}, [el("span", `status-icon status-icon--${s}`, { "aria-hidden": "true" }), el("span", "", { text: STATUS_LABEL[s] })]));
   return el("div", "pg pg--intro", {}, [
@@ -116,6 +129,7 @@ function endPage() {
 }
 
 /* ---------- build ---------- */
+let leftPage = null;
 let sheets = [];      // { el, front, back }
 let total = 0;        // number of sheets = number of quests
 let pos = 0;          // 0 … total: how many sheets are turned (fractions while turning)
@@ -125,17 +139,20 @@ let raf = 0;
 function face(cls, content) { return el("div", `face ${cls}`, {}, [content]); }
 
 function build(quests) {
-  total = quests.length;
   pagesEl.replaceChildren();
   pagesEl.append(el("div", "book__edge", { "aria-hidden": "true" }));
-  pagesEl.append(el("div", "page page--left", {}, [face("face--l", introPage(total))]));
+  leftPage = el("div", "page page--left", { style: "opacity:0" }, [face("face--l face--blank", el("div", "pg"))]);
+  pagesEl.append(leftPage);
   pagesEl.append(el("div", "page page--right", {}, [face("face--r", endPage())]));
-  sheets = quests.map((q, i) => {
-    const front = face("face--r face--front", photoPage(q, i));
-    const back = face("face--l face--back", textPage(q, i));
-    const sheet = el("div", "sheet", {}, [front, back]);
-    pagesEl.append(sheet);
-    return { el: sheet, front, back };
+  // sheet 0 = the cover (front) + the intro page (back); then one sheet per quest
+  const defs = [{ front: face("face--r face--front face--cover", coverPage(quests.length)), back: face("face--l face--back", introPage(quests.length)) }]
+    .concat(quests.map((q, i) => ({ front: face("face--r face--front", photoPage(q, i)), back: face("face--l face--back", textPage(q, i)) })));
+  total = defs.length;
+  sheets = defs.map((d) => {
+    const sheet = el("div", "sheet", {}, [d.front, d.back]);
+    const cast = el("div", "cast", { "aria-hidden": "true" });
+    pagesEl.append(cast, sheet);
+    return { el: sheet, cast, front: d.front, back: d.back };
   });
   pagesEl.append(el("div", "book__spine", { "aria-hidden": "true" }));
   ringsSvg();
@@ -147,18 +164,32 @@ function build(quests) {
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (x) => 1 - Math.pow(1 - x, 3);
 
+const U = () => book.getBoundingClientRect().width / 591;
 function render() {
   sheets.forEach((s, j) => {
     const p = clamp(pos - j, 0, 1);
     const a = ease(p) * 180;                    // eased angle: the page lifts, then falls
-    const shade = Math.sin((a * Math.PI) / 180);
-    s.el.style.transform = `rotateY(${-a}deg)`;
-    s.el.style.zIndex = a > 90 ? j + 1 : total - j + 1;
-    s.front.style.setProperty("--shade", shade.toFixed(3));
-    s.back.style.setProperty("--shade", shade.toFixed(3));
+    const rad = (a * Math.PI) / 180, sin = Math.sin(rad), cos = Math.cos(rad);
+    // the free edge rises and the page flutters a little while it turns
+    s.el.style.transform = `translateZ(${(sin * 6).toFixed(2)}u) rotateY(${-a}deg) rotateZ(${(-sin * 0.9).toFixed(2)}deg) skewY(${(sin * 1.6).toFixed(2)}deg)`.replace(/(-?[\d.]+)u/, (m, n) => `calc(var(--u) * ${n})`);
+    const z = a > 90 ? j + 1 : total - j + 1;
+    s.el.style.zIndex = z * 2 + 1;
+    s.front.style.setProperty("--shade", sin.toFixed(3));
+    s.back.style.setProperty("--shade", sin.toFixed(3));
+    // shadow on the page under the turning one
+    const c = s.cast.style; c.zIndex = z * 2;
+    c.opacity = (sin * 0.85).toFixed(3);
+    const w = 150 * sin + 4;
+    if (a <= 90) { c.left = `calc(var(--u) * ${(298 + cos * 293).toFixed(1)})`; c.right = "auto"; c.width = `calc(var(--u) * ${w.toFixed(1)})`; c.background = "linear-gradient(90deg, rgb(0 0 0 / .38), rgb(0 0 0 / 0))"; }
+    else { c.left = `calc(var(--u) * ${(298 + cos * 293 - w).toFixed(1)})`; c.right = "auto"; c.width = `calc(var(--u) * ${w.toFixed(1)})`; c.background = "linear-gradient(270deg, rgb(0 0 0 / .38), rgb(0 0 0 / 0))"; }
     // only the visible face can be reached with the keyboard
     s.front.inert = a > 90; s.back.inert = a <= 90;
   });
+  // closed book = only the cover, centred; it slides to the middle as it opens
+  const open = ease(clamp(pos, 0, 1));
+  book.style.setProperty("--sh", (-146.5 * (1 - open)).toFixed(2));
+  book.style.setProperty("--open", open.toFixed(3));
+  if (leftPage) leftPage.style.opacity = pos > 0.02 ? 1 : 0;
   const k = Math.round(pos);
   countEl.textContent = t("quests.nth", { n: pad(k + 1), total: pad(total + 1) });
   prevBtn.disabled = k <= 0; nextBtn.disabled = k >= total;

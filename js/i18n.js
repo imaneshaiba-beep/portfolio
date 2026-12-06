@@ -62,7 +62,7 @@ const DICT = {
     "quests.view": "View experiment →", "quests.viewAria": "View experiment: {t}",
     "quests.number": "Quest {n}",
     "quests.prev": "Previous page", "quests.next": "Next page", "quests.nth": "{n} / {total}",
-    "quests.more": "More quests soon…", "quests.moreSub": "New experiments land here.", "quests.details": "Open the quest page →", "quests.tools": "Tools",
+    "quests.open": "Click or drag to open", "quests.more": "More quests soon…", "quests.moreSub": "New experiments land here.", "quests.details": "Open the quest page →", "quests.tools": "Tools",
     "quests.emptyTitle": "The first quest is on its way.",
     "quests.emptyText": "New experiments land here as soon as they are added.",
     "quests.empty": "No quests yet.",
@@ -134,7 +134,7 @@ const DICT = {
     "quests.view": "Voir l’expérience →", "quests.viewAria": "Voir l’expérience : {t}",
     "quests.number": "Quête {n}",
     "quests.prev": "Page précédente", "quests.next": "Page suivante", "quests.nth": "{n} / {total}",
-    "quests.more": "D'autres quetes bientot...", "quests.moreSub": "Les nouvelles experiences arrivent ici.", "quests.details": "Ouvrir la page de la quête →", "quests.tools": "Outils", // handwritten: no accents
+    "quests.open": "Clique ou glisse pour ouvrir", "quests.more": "D'autres quetes bientot...", "quests.moreSub": "Les nouvelles experiences arrivent ici.", "quests.details": "Ouvrir la page de la quête →", "quests.tools": "Outils", // handwritten: no accents
     "quests.emptyTitle": "Patience : la suite arrive !", // handwritten: no accents
     "quests.emptyText": "Les nouvelles expériences atterrissent ici dès qu’elles sont ajoutées.",
     "quests.empty": "Pas encore de quêtes.",
