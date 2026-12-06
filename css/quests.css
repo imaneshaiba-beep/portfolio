@@ -245,10 +245,8 @@
 .board__deco--sparks { width: clamp(3.5rem, 6vw, 5.5rem); top: 40%; left: 4%; rotate: -10deg; }
 .board__deco--strawberry { width: clamp(3rem, 5vw, 4.5rem); top: 14%; right: 24%; rotate: 14deg; z-index: 6; }
 .board__deco--frog { width: clamp(2.6rem, 4.2vw, 3.8rem); top: 58%; right: 29%; rotate: -14deg; z-index: 6; }
-.board__deco--cursor { width: clamp(2rem, 3vw, 2.8rem); top: 20%; left: 45%; rotate: -12deg; z-index: 6; }
 @media (max-width: 52rem) {
-  .board__deco--tartan, .board__deco--sparks, .board__deco--strawberry, .board__deco--frog, .board__deco--cursor { display: none; }
-}
+  .board__deco--tartan, .board__deco--sparks, .board__deco--strawberry, .board__deco--frog, }
 
 /* detail page: scraps of the home page kit around the polaroid so the page never feels empty */
 .quest-deco { position: absolute; height: auto; pointer-events: none; z-index: 0; filter: drop-shadow(1px 3px 3px rgb(41 28 18 / .2)); }
