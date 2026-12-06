@@ -33,12 +33,6 @@ function buildQuest(q, index) {
   set("statut", `${STATUS_LABEL[st]}: `);
   li.querySelector('[data-field="statut-icon"]').classList.add(`status-icon--${st}`);
   if (st === "next") li.classList.add("polaroid--next");
-  // a scrap of paper peeks out behind each polaroid
-  const SCRAPS = ["scrap-pink", "scrap-green", "scrap-cream", "scrap-white"];
-  const scrap = li.querySelector("[data-scrap]"), sname = `assets/img/quests/${SCRAPS[index % SCRAPS.length]}`;
-  scrap.srcset = `${sname}-m.webp 190w, ${sname}-l.webp 285w, ${sname}.webp 380w`; // shown 328 px wide
-  scrap.sizes = "328px";
-  scrap.src = `${sname}.webp`;
   // the whole polaroid opens the detail page (title link stretched over the card)
   const open = li.querySelector(".polaroid__open");
   if (q.slug) open.href = `quest.html?q=${encodeURIComponent(q.slug)}`;
