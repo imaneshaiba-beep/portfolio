@@ -24,6 +24,8 @@ const counter = document.querySelector("[data-count]");
 const btnPrev = document.querySelector("[data-prev]");
 const btnNext = document.querySelector("[data-next]");
 const indexList = document.querySelector("[data-index]");
+const tabsEl = document.querySelector("[data-tabs]");
+const TAB_COLORS = ["#f6d76d", "#f6c3d6", "#dcc3a0", "#bcd6e6"];
 
 // ---------------------------------------------------------------- page drawing (2D canvas)
 const PW = 1000, PH = 1333, TEX_W = 1100, TEX_H = Math.round(TEX_W * PH / PW);   // logical page, texture size
@@ -73,8 +75,8 @@ function pageNumber(ctx, n, side) { text(ctx, String(n).padStart(2, "0"), side =
 function marker(ctx, x, y, w) { // orange highlighter swipe behind a link
   ctx.save(); ctx.translate(x, y); ctx.rotate(-0.012); ctx.fillStyle = "rgba(255,150,50,.72)"; ctx.fillRect(-10, -38, w + 20, 52); ctx.restore();
 }
-function fitTitle(ctx, str, maxW, maxLines) {
-  for (let size = 150; size >= 66; size -= 6) {
+function fitTitle(ctx, str, maxW, maxLines, cap = 150) {
+  for (let size = cap; size >= 66; size -= 6) {
     ctx.font = `${size}px ${F_HAND}`;
     const lines = wrap(ctx, str, maxW);
     if (lines.length <= maxLines && lines.every((l) => ctx.measureText(l).width <= maxW)) return { size, lines };
@@ -82,29 +84,82 @@ function fitTitle(ctx, str, maxW, maxLines) {
   ctx.font = `66px ${F_HAND}`; return { size: 66, lines: wrap(ctx, str, maxW).slice(0, maxLines) };
 }
 
+// ---- collage helpers (the reference notebooks: tape, polaroids, torn graph paper, stamps, stickers, hand notes)
+let A = {}; // preloaded scrapbook images
+const BLUE = "#bcd6e6", BLUE_GRID = "rgba(255,255,255,.6)", PINK = "#f08fb8";
+function img(ctx, im, x, y, w, rot = 0, shadow = true) { // draw an image by its centre, with a soft paper shadow
+  if (!im) return; const h = w * im.naturalHeight / im.naturalWidth;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  if (shadow) { ctx.shadowColor = "rgba(41,28,18,.28)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 8; }
+  ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+}
+function tape(ctx, x, y, w, rot) { // a strip of kraft tape lying across a corner (the asset is vertical: turn it)
+  if (!A.tape) return; const h = w * A.tape.naturalWidth / A.tape.naturalHeight; // strip thickness
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot + Math.PI / 2); ctx.shadowColor = "rgba(41,28,18,.25)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+  ctx.drawImage(A.tape, -h / 2, -w / 2, h, w); ctx.restore();
+}
+function tornNote(ctx, x, y, w, h, rot) { // blue graph-paper note with a zig-zag top edge (reference 2)
+  ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot); ctx.translate(-w / 2, -h / 2);
+  ctx.shadowColor = "rgba(41,28,18,.28)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 12;
+  ctx.fillStyle = BLUE; ctx.beginPath(); ctx.moveTo(0, 14);
+  for (let i = 0; i < w; i += 28) { ctx.lineTo(i, 0); ctx.lineTo(i + 14, 0); ctx.lineTo(i + 14, 14); ctx.lineTo(Math.min(i + 28, w), 14); }
+  ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill(); ctx.shadowColor = "transparent";
+  ctx.clip(); ctx.strokeStyle = BLUE_GRID; ctx.lineWidth = 1.6;
+  for (let gx = 0; gx < w; gx += 30) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+  for (let gy = 14; gy < h; gy += 30) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+  ctx.restore();
+}
+function starburst(ctx, x, y, r, rot, color = PINK) { // hand-cut sticker star
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = color; ctx.shadowColor = "rgba(41,28,18,.25)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+  ctx.beginPath(); for (let i = 0; i < 16; i++) { const rr = i % 2 ? r * .42 : r, a = i * Math.PI / 8; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function stamp(ctx, x, y, w, label, rot) { // postage stamp with perforated edges
+  const h = w * 1.15; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.shadowColor = "rgba(41,28,18,.25)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 6;
+  ctx.fillStyle = "#f3e4d6"; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.shadowColor = "transparent";
+  ctx.globalCompositeOperation = "destination-out"; // perforations
+  for (let i = 0; i <= 8; i++) for (const [px, py] of [[-w / 2 + i * w / 8, -h / 2], [-w / 2 + i * w / 8, h / 2], [-w / 2, -h / 2 + i * h / 8], [w / 2, -h / 2 + i * h / 8]]) { ctx.beginPath(); ctx.arc(px, py, 6, 0, 6.3); ctx.fill(); }
+  ctx.globalCompositeOperation = "source-over";
+  ctx.strokeStyle = "#c98f7c"; ctx.lineWidth = 3; ctx.strokeRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28);
+  ctx.fillStyle = "#e8b9a8"; ctx.fillRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28);
+  text(ctx, label, 0, 20, `${w * .46}px ${F_HAND}`, "#8c4a3c", "center"); ctx.restore();
+}
+function noteArrow(ctx, x1, y1, x2, y2, bend = -60) { // hand-drawn curved arrow
+  ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const cx = (x1 + x2) / 2 + bend, cy = (y1 + y2) / 2 + bend / 2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2); ctx.stroke();
+  const a = Math.atan2(y2 - cy, x2 - cx); ctx.beginPath(); ctx.moveTo(x2 - 24 * Math.cos(a - .5), y2 - 24 * Math.sin(a - .5)); ctx.lineTo(x2, y2); ctx.lineTo(x2 - 24 * Math.cos(a + .5), y2 - 24 * Math.sin(a + .5)); ctx.stroke(); ctx.restore();
+}
+function header(ctx, left, right, side) { // the running header of a diary page: small caps, a hair rule
+  const y = 118; text(ctx, left, 90, y, `22px ${F_TYPE}`, INK, "left", 3); text(ctx, right, PW - 90, y, `22px ${F_TYPE}`, INK, "right", 3);
+  ctx.fillStyle = "rgba(43,36,32,.35)"; ctx.fillRect(90, y + 22, PW - 180, 2);
+}
+const NO = (q, i) => String(q.ordre ?? i + 1).padStart(2, "0");
+
 function coverLeft(n, pageNo) {
   const p = newPage(), { ctx } = p; paper(ctx, "L");
-  text(ctx, `${t("quests.kicker")}${n}${t("quests.kickerAfter")}`.toUpperCase(), 90, 150, `25px ${F_TYPE}`, MUTED, "left", 4);
+  header(ctx, "SHAIBA IMANE", `${t("quests.kicker")}${n}${t("quests.kickerAfter")}`.toUpperCase(), "L");
   ctx.font = `270px ${F_HAND}`;
   const size = Math.min(225, 270 * 820 / Math.max(ctx.measureText("Side").width, ctx.measureText("quests").width));
-  text(ctx, "Side", 80, 190 + size * .95, `${size}px ${F_HAND}`);
-  text(ctx, "quests", 80, 190 + size * 1.75, `${size}px ${F_HAND}`);
-  ctx.save(); ctx.translate(90, 190 + size * 1.98); ctx.rotate(-0.035); ctx.fillStyle = BRICK; ctx.beginPath(); ctx.roundRect(0, 0, 150, 12, 6); ctx.fill(); ctx.restore();
-  ctx.font = `54px ${F_HAND}`;
-  let y = 190 + size * 1.98 + 100;
+  text(ctx, "Side", 80, 230 + size * .95, `${size}px ${F_HAND}`);
+  text(ctx, "quests", 80, 230 + size * 1.75, `${size}px ${F_HAND}`);
+  starburst(ctx, 830, 330, 78, .2); starburst(ctx, 880, 250, 34, -.3, YELLOW);
+  ctx.save(); ctx.translate(90, 230 + size * 1.98); ctx.rotate(-0.035); ctx.fillStyle = BRICK; ctx.beginPath(); ctx.roundRect(0, 0, 150, 12, 6); ctx.fill(); ctx.restore();
+  let y = 230 + size * 1.98 + 100; ctx.font = `54px ${F_HAND}`;
   for (const line of wrap(ctx, t("quests.noteText"), 780)) { text(ctx, line, 90, y, `54px ${F_HAND}`); y += 66; }
   text(ctx, t("quests.noteSub").toUpperCase(), 90, y + 30, `24px ${F_TYPE}`, MUTED, "left", 3);
-  ["done", "in-progress", "next"].forEach((st, i) => { const yy = 1110 + i * 48; statusIcon(ctx, 108, yy - 9, 17, st); text(ctx, STATUS_LABEL[st], 145, yy, `28px ${F_TYPE}`); });
-  pageNumber(ctx, pageNo, "L"); return p;
+  tornNote(ctx, 90, 1040, 520, 190, -0.02);
+  ["done", "in-progress", "next"].forEach((st, i) => { const yy = 1105 + i * 42; statusIcon(ctx, 130, yy - 9, 15, st); text(ctx, STATUS_LABEL[st], 162, yy, `26px ${F_TYPE}`); });
+  tape(ctx, 350, 1040, 130, 0.12); pageNumber(ctx, pageNo, "L"); return p;
 }
 function contentsRight(quests, goTo, pageNo) {
   const p = newPage(), { ctx } = p; paper(ctx, "R");
-  text(ctx, t("quests.contents"), 120, 250, `130px ${F_HAND}`);
-  ctx.save(); ctx.translate(120, 290); ctx.rotate(-0.02); ctx.fillStyle = BRICK; ctx.beginPath(); ctx.roundRect(0, 0, 110, 11, 6); ctx.fill(); ctx.restore();
-  const top = 370, rowH = Math.min(130, (1050 - top) / Math.max(quests.length, 1));
+  header(ctx, t("quests.contents").toUpperCase(), "NO. 00", "R");
+  text(ctx, t("quests.contents"), 120, 290, `130px ${F_HAND}`);
+  ctx.save(); ctx.translate(120, 330); ctx.rotate(-0.02); ctx.fillStyle = BRICK; ctx.beginPath(); ctx.roundRect(0, 0, 110, 11, 6); ctx.fill(); ctx.restore();
+  const top = 400, rowH = Math.min(130, (1030 - top) / Math.max(quests.length, 1));
   quests.forEach((q, i) => {
     const y = top + i * rowH, st = STATUS_LABEL[q.statut] ? q.statut : "in-progress";
-    text(ctx, `[${String(q.ordre ?? i + 1).padStart(2, "0")}]`, 120, y + rowH * .58, `27px ${F_TYPE}`, MUTED);
+    text(ctx, `[${NO(q, i)}]`, 120, y + rowH * .58, `27px ${F_TYPE}`, MUTED);
     let size = 68; ctx.font = `${size}px ${F_HAND}`;
     while (ctx.measureText(q.titre).width > 540 && size > 36) { size -= 4; ctx.font = `${size}px ${F_HAND}`; }
     text(ctx, q.titre, 235, y + rowH * .62, `${size}px ${F_HAND}`);
@@ -112,54 +167,61 @@ function contentsRight(quests, goTo, pageNo) {
     ctx.save(); ctx.strokeStyle = "rgba(43,36,32,.28)"; ctx.lineWidth = 2; ctx.setLineDash([10, 9]); ctx.beginPath(); ctx.moveTo(120, y + rowH); ctx.lineTo(PW - 100, y + rowH); ctx.stroke(); ctx.restore();
     p.regions.push({ x: 100, y, w: 800, h: rowH, go: goTo(i) });
   });
-  text(ctx, t("quests.turn"), 120, 1180, `22px ${F_TYPE}`, MUTED, "left", 1);
-  ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.lineJoin = "round"; // hand-drawn arrow
-  ctx.beginPath(); ctx.moveTo(760, 1230); ctx.bezierCurveTo(800, 1190, 860, 1195, 885, 1225); ctx.moveTo(865, 1200); ctx.lineTo(886, 1226); ctx.lineTo(852, 1232); ctx.stroke(); ctx.restore();
+  img(ctx, A.star, 810, 1120, 130, .25); stamp(ctx, 190, 1160, 110, "?", -.1);
+  text(ctx, t("quests.turn"), 300, 1170, `22px ${F_TYPE}`, MUTED, "left", 1); noteArrow(ctx, 640, 1200, 760, 1190, 20);
   pageNumber(ctx, pageNo, "R"); return p;
 }
-function questLeft(q, img, idx, pageNo) {
+function questLeft(q, im, idx, pageNo) {
   const p = newPage(), { ctx } = p; paper(ctx, "L");
   const st = STATUS_LABEL[q.statut] ? q.statut : "in-progress";
-  text(ctx, `SIDE QUEST [${String(q.ordre ?? idx + 1).padStart(2, "0")}]`, 90, 140, `24px ${F_TYPE}`, MUTED, "left", 4);
-  const w = 820, h = 656, cx = PW / 2, cy = 560;
+  header(ctx, `SIDE QUEST · ${NO(q, idx)}`, q.titre.toUpperCase().slice(0, 26), "L");
+  const w = 800, h = 640, cx = 500, cy = 560, scraps = [A.scrapCream, A.scrapPink, A.scrapGreen];
+  img(ctx, scraps[idx % 3], cx + 40, cy + 30, 880, 0.05, true); // a scrap of paper peeks out behind the print
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.022);
-  if (img) {
-    ctx.shadowColor = "rgba(41,28,18,.38)"; ctx.shadowBlur = 44; ctx.shadowOffsetY = 26;
-    ctx.fillStyle = "#fff"; ctx.fillRect(-w / 2 - 18, -h / 2 - 18, w + 36, h + 36);
-    ctx.shadowColor = "transparent"; ctx.drawImage(img, -w / 2, -h / 2, w, h);
-  } else { // next quest: a dashed empty frame
+  if (im) {
+    ctx.shadowColor = "rgba(41,28,18,.4)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 24;
+    ctx.fillStyle = "#fff"; ctx.fillRect(-w / 2 - 18, -h / 2 - 18, w + 36, h + 36 + 40); // polaroid: thicker bottom
+    ctx.shadowColor = "transparent"; ctx.drawImage(im, -w / 2, -h / 2, w, h);
+  } else {
     ctx.setLineDash([16, 14]); ctx.lineWidth = 4; ctx.strokeStyle = "rgba(43,36,32,.5)"; ctx.strokeRect(-w / 2, -h / 2, w, h); ctx.setLineDash([]);
     text(ctx, t("quests.soon"), 0, 18, `84px ${F_HAND}`, MUTED, "center");
   }
   ctx.restore();
-  ctx.font = `46px ${F_HAND}`;
-  const tools = (q.outils || []).join("  ·  "); let y = 1040;
-  for (const line of wrap(ctx, tools, 800).slice(0, 2)) { text(ctx, line, PW / 2, y, `46px ${F_HAND}`, MUTED, "center"); y += 56; }
+  tape(ctx, cx - 40, cy - h / 2 - 18, 190, 0.1);
+  img(ctx, A.star, 790, 870, 150, .25); starburst(ctx, 150, 905, 54, -.2);
+  // tools on a taped graph-paper note
+  const tools = q.outils || [], nh = 90 + Math.ceil(tools.length / 2) * 52;
+  tornNote(ctx, 110, 940, 560, Math.max(190, nh + 40), 0.025); tape(ctx, 390, 945, 120, -0.08);
+  text(ctx, "Tools:", 150, 1018, `44px ${F_HAND}`, INK);
+  tools.forEach((tool, i) => text(ctx, `${tool}`, 150 + (i % 2) * 260, 1070 + Math.floor(i / 2) * 50, `30px ${F_TYPE}`, INK));
+  text(ctx, STATUS_LABEL[st], 740, 1010, `46px ${F_HAND}`, INK, "center"); noteArrow(ctx, 760, 1030, 790, 880 + 60, 50);
   pageNumber(ctx, pageNo, "L"); return p;
 }
 function questRight(q, idx, pageNo) {
   const p = newPage(), { ctx } = p; paper(ctx, "R");
   const st = STATUS_LABEL[q.statut] ? q.statut : "in-progress";
-  text(ctx, `[${String(q.ordre ?? idx + 1).padStart(2, "0")}]`, 120, 150, `30px ${F_TYPE}`, MUTED, "left", 3);
-  const { size, lines } = fitTitle(ctx, q.titre, 780, 3);
-  let y = 150 + size * 1.05;
+  header(ctx, STATUS_LABEL[st].toUpperCase(), `NO. ${NO(q, idx)}`, "R");
+  const { size, lines } = fitTitle(ctx, q.titre, 780, 3, 118);
+  let y = 150 + size * 1.25;
   for (const line of lines) { text(ctx, line, 115, y, `${size}px ${F_HAND}`); y += size * 1.0; }
   ctx.save(); ctx.translate(120, y - size * .45); ctx.rotate(-0.025); ctx.fillStyle = BRICK; ctx.beginPath(); ctx.roundRect(0, 0, 120, 11, 6); ctx.fill(); ctx.restore();
-  y += size * .5;
-  statusIcon(ctx, 138, y, 18, st); text(ctx, STATUS_LABEL[st].toUpperCase(), 172, y + 9, `25px ${F_TYPE}`, INK, "left", 3);
-  y += 90; ctx.font = `33px ${F_TYPE}`;
-  for (const line of wrap(ctx, q.description, 780).slice(0, 11)) { text(ctx, line, 120, y, `33px ${F_TYPE}`); y += 52; }
-  let ly = 1130;
-  if (q.slug) {
-    ctx.font = `30px ${F_TYPE}`; const label = t("quests.full"), lw = ctx.measureText(label).width;
-    text(ctx, label, 120, ly, `30px ${F_TYPE}`); ctx.fillStyle = INK; ctx.fillRect(120, ly + 8, lw, 3);
-    p.regions.push({ x: 100, y: ly - 40, w: lw + 40, h: 70, href: `quest.html?q=${encodeURIComponent(q.slug)}` }); ly -= 80;
+  y += size * .55; statusIcon(ctx, 138, y, 18, st);
+  text(ctx, STATUS_LABEL[st], 172, y + 9, `28px ${F_TYPE}`, INK);
+  y += 85; ctx.font = `33px ${F_TYPE}`;
+  const all = wrap(ctx, q.description, 780), room = Math.max(2, Math.floor((985 - y) / 52)), shown = all.slice(0, room);
+  if (all.length > room) shown[room - 1] = shown[room - 1].replace(/\s*\S*$/, "") + "…";
+  for (const line of shown) { text(ctx, line, 120, y, `33px ${F_TYPE}`); y += 52; }
+  // the call to action sits on a taped graph-paper note, like a sticky "pre-order now"
+  const live = q.lien && st !== "next", full = q.slug ? `quest.html?q=${encodeURIComponent(q.slug)}` : null;
+  if (live || full) {
+    const label = live ? t("quests.view") : t("quests.full"), nx = 250, ny = 1010, nw = 600, nh = 200;
+    tornNote(ctx, nx, ny, nw, nh, -0.03); tape(ctx, nx + nw / 2, ny + 6, 130, 0.06);
+    ctx.font = `62px ${F_HAND}`; const lines2 = wrap(ctx, label, nw - 80);
+    lines2.forEach((l, i) => text(ctx, l, nx + nw / 2, ny + 100 + i * 66, `62px ${F_HAND}`, INK, "center"));
+    p.regions.push({ x: nx, y: ny, w: nw, h: nh, ...(live ? { ext: q.lien } : { href: full }) });
+    noteArrow(ctx, nx - 20, ny + 60, nx - 80, ny - 40, -40);
   }
-  if (q.lien && st !== "next") {
-    ctx.font = `32px ${F_TYPE}`; const label = t("quests.view"), lw = ctx.measureText(label).width;
-    marker(ctx, 120, ly, lw); text(ctx, label, 120, ly, `32px ${F_TYPE}`);
-    p.regions.push({ x: 100, y: ly - 45, w: lw + 40, h: 75, ext: q.lien });
-  }
+  if (live && full) { ctx.font = `28px ${F_TYPE}`; const lab = t("quests.full"), lw = ctx.measureText(lab).width; text(ctx, lab, 120, 1250, `28px ${F_TYPE}`); ctx.fillStyle = INK; ctx.fillRect(120, 1258, lw, 3); p.regions.push({ x: 100, y: 1215, w: lw + 40, h: 60, href: full }); }
   pageNumber(ctx, pageNo, "R"); return p;
 }
 function blankPage() { const p = newPage(); paper(p.ctx, "R"); return p; }
@@ -286,6 +348,7 @@ const goToPage = (j) => goPos(pageToPos(j));
 function updateUI() {
   const n = nPos(), cur = Math.round(pos);
   counter.textContent = `${String(cur + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")}`;
+  tabsEl.querySelectorAll(".cn__tab").forEach((b, i) => b.classList.toggle("is-active", !single && cur === i + 1));
   btnPrev.disabled = pos <= 0.001; btnNext.disabled = pos >= n - 1 - 0.001;
 }
 
@@ -394,11 +457,13 @@ async function load() {
     buildIndex();
     if (!initGL()) { root.classList.add("is-nogl"); status.textContent = ""; return; } // no WebGL: the HTML list is the page
     await Promise.all([document.fonts.load(`40px "i eat crayons"`), document.fonts.load(`30px "Tox Typewriter"`), document.fonts.ready]);
+    A = { tape: await loadImage("assets/img/quests/tape-kraft-5.webp"), star: await loadImage("assets/img/quests/star-chrome-l.webp"), scrapCream: await loadImage("assets/img/quests/scrap-cream.webp"), scrapPink: await loadImage("assets/img/quests/scrap-pink.webp"), scrapGreen: await loadImage("assets/img/quests/scrap-green.webp") };
     const imgs = await Promise.all(quests.map((q) => q.apercu?.url && q.statut !== "next" ? loadImage(q.apercu.ext === "gif" ? q.apercu.url : imageUrl(q.apercu, { width: 900, height: 720 })) : null));
     const n = quests.length, built = [coverLeft(n, 1), contentsRight(quests, (i) => 2 + 2 * i, 2)];
     quests.forEach((q, i) => { built.push(questLeft(q, imgs[i], i, 3 + 2 * i), questRight(q, i, 4 + 2 * i)); });
     pages = built.map((p) => ({ regions: p.regions })); textures = built.map((p) => makeTexture(p.c));
     blankTex = makeTexture(blankPage().c);
+    tabsEl.replaceChildren(...quests.map((q, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "cn__tab"; b.textContent = NO(q, i); b.style.setProperty("--tab", TAB_COLORS[i % TAB_COLORS.length]); b.setAttribute("aria-label", q.titre); b.addEventListener("click", () => goPos(1 + i)); return b; }));
     status.textContent = ""; layout(); updateUI(); root.classList.add("is-ready");
     if (!reduceMotion) setTimeout(() => { if (!interacted && !anim) animateTo(0.1, 750, () => { if (!interacted) animateTo(0, 800, null, true); }, true); }, 1400); // a small peek: "this turns"
   } catch (err) {

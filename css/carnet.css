@@ -16,12 +16,32 @@
   transition: opacity .8s ease, scale .9s cubic-bezier(.2, .8, .2, 1);
 }
 .cn.is-ready .cn__book { opacity: 1; scale: 1; }
-.cn__book::before { /* the closed block of pages under the sheets + the desk shadow */
-  content: ""; position: absolute; inset: 0; border-radius: 3px 6px 6px 3px; background: #efe6d6;
-  box-shadow: 0 1px 0 #e4d9c6, 0 2px 0 #fbf7ef, 0 3px 0 #e1d6c2, 0 4px 0 #fbf7ef, 0 5px 0 #dcd0bb,
-              0 1.6rem 2.2rem rgb(41 28 18 / .28), 0 .4rem .8rem rgb(41 28 18 / .18);
+.cn__book { isolation: isolate; --pad: .9rem; }
+.cn__book::before { /* the cover (brick red, like the portfolio's accents) */
+  content: ""; position: absolute; z-index: -2; inset: calc(var(--pad) * -1) calc(var(--pad) * -1) calc(var(--pad) * -1.15);
+  border-radius: .7rem; background: linear-gradient(180deg, #c9453b, #b2312a);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / .12), inset 0 -.5rem .9rem rgb(0 0 0 / .18), 0 1.6rem 2.4rem rgb(41 28 18 / .3), 0 .4rem .9rem rgb(41 28 18 / .2);
 }
-.cn.is-single .cn__book::before { border-radius: 2px 6px 6px 2px; }
+.cn__book::after { /* the block of pages under the turning sheets */
+  content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 2px 5px 5px 2px; background: #efe6d6;
+  box-shadow: 0 1px 0 #e4d9c6, 0 2px 0 #fbf7ef, 0 3px 0 #e1d6c2, 0 4px 0 #fbf7ef;
+}
+/* spiral binding along the spine, drawn over the sheets */
+.cn__rings {
+  position: absolute; z-index: 3; left: 50%; top: calc(var(--pad) * -.55); bottom: calc(var(--pad) * -.55); width: 4.6rem; translate: -50% 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Ccircle cx='22' cy='24' r='5.5' fill='%232b2420' fill-opacity='.55'/%3E%3Ccircle cx='78' cy='24' r='5.5' fill='%232b2420' fill-opacity='.55'/%3E%3Cpath d='M18 27 Q50 -3 84 17' fill='none' stroke='%23747a80' stroke-width='5.5' stroke-linecap='round'/%3E%3Cpath d='M18 25.5 Q50 -5 84 15.5' fill='none' stroke='%23e9ecef' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% calc(var(--bh, 40rem) / 21) repeat-y;
+}
+.cn.is-single .cn__rings { left: 0; width: 3.4rem; translate: -50% 0; }
+/* index tabs on the right edge: one per quest, they jump to its pages */
+.cn__tabs { position: absolute; z-index: 4; right: calc(var(--pad) * -1 - 2.55rem); top: 9%; display: grid; gap: .55rem; }
+.cn.is-single .cn__tabs { display: none; }
+.cn__tab {
+  width: 2.55rem; height: 2.6rem; padding: 0 .5rem 0 .4rem; border: 0; border-radius: 0 .7rem .7rem 0; cursor: pointer; text-align: center;
+  background: var(--tab, #f6d76d); color: var(--color-ink); font: .8125rem/1 var(--font-body); letter-spacing: .06em; box-shadow: .15rem .25rem .5rem rgb(41 28 18 / .25);
+  transition: translate .25s cubic-bezier(.2, .8, .2, 1);
+}
+.cn__tab:hover, .cn__tab.is-active { translate: .5rem 0; }
+.cn__tab:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 .cn__canvas {
   position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: var(--cw, 70rem); height: var(--ch, 47rem);
   touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
