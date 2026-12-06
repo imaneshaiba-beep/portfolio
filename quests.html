@@ -1,154 +1,85 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-    /* language: saved choice, else the browser language; French pages stay hidden until translated (max 1.5 s) */
-    try {
-      var q = (location.search.match(/[?&]lang=(fr|en)/) || [])[1]; var l = q || localStorage.getItem("lang") || ((navigator.language || "").toLowerCase().indexOf("fr") === 0 ? "fr" : "en");
-      document.documentElement.lang = l;
-      if (l === "fr") { document.documentElement.classList.add("i18n-pending"); setTimeout(function () { document.documentElement.classList.remove("i18n-pending"); }, 1500); }
-    } catch (e) {}
-  </script>
-  <script type="module" src="js/i18n.js"></script> <!-- first: translates before GSAP is even downloaded -->
-  <title data-i18n="title.quests">Side quests — Shaiba Imane</title>
-  <meta name="description" content="Shaiba Imane's playground: small front-end experiments with new tools and techniques, done, in progress and next.">
-  <!-- link previews (Teams, WhatsApp, LinkedIn, iMessage…): 1200 × 630 image, absolute URLs -->
-  <link rel="canonical" href="https://shaiba-imane.vercel.app/quests.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Shaiba Imane">
-  <meta property="og:title" content="Side quests — Shaiba Imane">
-  <meta property="og:description" content="Shaiba Imane&#x27;s playground: small front-end experiments with new tools and techniques, done, in progress and next.">
-  <meta property="og:url" content="https://shaiba-imane.vercel.app/quests.html">
-  <meta property="og:image" content="https://shaiba-imane.vercel.app/assets/og/quests.jpg">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Side quests board of Shaiba Imane: polaroids of front-end experiments linked by a red string">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#f6f1e7">
-  <link rel="icon" href="favicon.ico" sizes="48x48">
-  <link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-  <link rel="manifest" href="site.webmanifest">
-  <link rel="preconnect" href="https://op2qjg9p.apicdn.sanity.io" crossorigin>
-  <link rel="preconnect" href="https://cdn.sanity.io"> <!-- no crossorigin: images are not CORS requests -->
-  <link rel="preload" href="assets/fonts/tox-typewriter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/i-eat-crayons.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/works.css">
-  <link rel="stylesheet" href="css/quests.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script type="module" src="js/quests.js"></script>
+  <title>Side quests — Shaiba Imane</title>
+  <link rel="stylesheet" href="css/reliure.css">
 </head>
-<body class="page-works page-quests">
-  <a class="skip-link" href="#quests-title" data-i18n="skip.quests">Skip to quests</a>
-
-  <header class="page-header">
-    <a class="ui-site-name notranslate" translate="no" href="index.html" data-marker="fluo">Shaiba Imane</a>
-  </header>
-  <p class="tape-links tape-links--corner">
-    <a class="tape-link tape-link--linkedin" href="https://www.linkedin.com/in/imane-shaiba/" target="_blank" rel="noopener"><span class="tape-link__text">LinkedIn</span></a>
-    <a class="tape-link tape-link--contact" href="mailto:imane.shaiba@outlook.com"><span class="tape-link__text">Contact</span></a>
-  </p>
-
-  <main class="quests">
-    <h1 class="sr-only" id="quests-title" data-i18n="quests.h1">Side quests — the lab</h1>
-    <p class="works__status" id="quests-status" role="status" data-status data-i18n="quests.loading">Loading quests…</p>
-
-    <!-- Vision board: a pinned note in the middle, one polaroid per experiment around it,
-         a red string from pin to pin (drawn by js/quests.js). Content from Sanity `quest`. -->
-    <div class="board" data-board>
-      <svg class="board__string" data-string aria-hidden="true"><path data-string-path/></svg>
-
-      <section class="board__note" aria-labelledby="quests-note-title">
-        <img class="board__note-cardboard" src="assets/img/quests/cardboard.webp" srcset="assets/img/quests/cardboard-xs.webp 110w, assets/img/quests/cardboard-m.webp 219w, assets/img/quests/cardboard-l.webp 329w, assets/img/quests/cardboard.webp 438w" sizes="(max-width: 52rem) min(92vw, 754px), 426px" alt="" width="438" height="344" aria-hidden="true">
-        <span class="pin" data-pin aria-hidden="true"></span>
-        <img class="board__note-tape board__note-tape--left" src="assets/img/quests/tape-kraft-1.webp" srcset="assets/img/quests/tape-kraft-1-xs.webp 75w, assets/img/quests/tape-kraft-1-m.webp 150w, assets/img/quests/tape-kraft-1-l.webp 225w, assets/img/quests/tape-kraft-1.webp 300w" sizes="104px" alt="" width="300" height="157" aria-hidden="true">
-        <img class="board__note-tape board__note-tape--right" src="assets/img/quests/tape-kraft-1.webp" srcset="assets/img/quests/tape-kraft-1-xs.webp 75w, assets/img/quests/tape-kraft-1-m.webp 150w, assets/img/quests/tape-kraft-1-l.webp 225w, assets/img/quests/tape-kraft-1.webp 300w" sizes="104px" alt="" width="300" height="157" aria-hidden="true">
-        <img class="board__note-star" src="assets/img/quests/star-chrome-l.webp" srcset="assets/img/quests/star-chrome-l-xs.webp 40w, assets/img/quests/star-chrome-l-m.webp 80w, assets/img/quests/star-chrome-l-l.webp 120w, assets/img/quests/star-chrome-l.webp 160w" sizes="68px" alt="" width="160" height="144" aria-hidden="true">
-        <p class="board__note-kicker"><span data-i18n="quests.kicker">The lab · </span><span data-count>…</span><span data-i18n="quests.kickerAfter"> quests</span></p>
-        <h2 class="board__note-title" id="quests-note-title" data-i18n-html="quests.noteTitle">Side<br>quests</h2>
-        <p class="board__note-text" data-i18n="quests.noteText">Every day, I try a new tool or learn a new technique, and it never stops.</p>
-        <p class="board__note-sub" data-i18n="quests.noteSub">Where I test things.</p>
-        <ul class="board__legend" aria-label="Status" data-i18n-aria="quests.statusGroup">
-          <li><span class="status-icon status-icon--done" aria-hidden="true"></span><span data-i18n="status.done">Quest complete</span></li>
-          <li><span class="status-icon status-icon--in-progress" aria-hidden="true"></span><span data-i18n="status.in-progress">In progress</span></li>
-          <li><span class="status-icon status-icon--next" aria-hidden="true"></span><span data-i18n="status.next">Next quest</span></li>
-        </ul>
-      </section>
-
-      <ul class="board__quests" data-grid aria-busy="true" aria-labelledby="quests-title">
-        <li class="polaroid polaroid--loading" aria-hidden="true"><span class="skeleton skeleton--image"></span><span class="skeleton skeleton--line"></span></li>
-        <li class="polaroid polaroid--loading" aria-hidden="true"><span class="skeleton skeleton--image"></span><span class="skeleton skeleton--line"></span></li>
-        <li class="polaroid polaroid--loading" aria-hidden="true"><span class="skeleton skeleton--image"></span><span class="skeleton skeleton--line"></span></li>
-        <li class="polaroid polaroid--loading" aria-hidden="true"><span class="skeleton skeleton--image"></span><span class="skeleton skeleton--line"></span></li>
-      </ul>
-
-      <!-- decoration (scrapbook stickers + hand-drawn doodles) -->
-      <img class="board__deco board__deco--coffee" src="assets/img/home/coffee-stain.webp" srcset="assets/img/home/coffee-stain-xs.webp 148w, assets/img/home/coffee-stain-m.webp 296w, assets/img/home/coffee-stain-l.webp 444w, assets/img/home/coffee-stain.webp 592w" sizes="240px" loading="lazy" decoding="async" alt="" width="592" height="598" aria-hidden="true">
-      <img class="board__deco board__deco--button-star" src="assets/img/quests/button-star-red.webp" srcset="assets/img/quests/button-star-red-xs.webp 35w, assets/img/quests/button-star-red-m.webp 70w, assets/img/quests/button-star-red-l.webp 105w, assets/img/quests/button-star-red.webp 140w" sizes="60px" loading="lazy" decoding="async" alt="" width="140" height="137" aria-hidden="true">
-      <img class="board__deco board__deco--star-m" src="assets/img/quests/star-chrome-m.webp" srcset="assets/img/quests/star-chrome-m-xs.webp 30w, assets/img/quests/star-chrome-m-m.webp 60w, assets/img/quests/star-chrome-m-l.webp 90w, assets/img/quests/star-chrome-m.webp 120w" sizes="48px" loading="lazy" decoding="async" alt="" width="120" height="122" aria-hidden="true">
-      <img class="board__deco board__deco--flower" src="assets/img/home/button-flower-frosted.webp" srcset="assets/img/home/button-flower-frosted-xs.webp 66w, assets/img/home/button-flower-frosted-m.webp 133w, assets/img/home/button-flower-frosted-l.webp 199w, assets/img/home/button-flower-frosted.webp 265w" sizes="72px" loading="lazy" decoding="async" alt="" width="265" height="255" aria-hidden="true">
-      <img class="board__deco board__deco--tartan" src="assets/img/quests/q-torn-tartan.webp" loading="lazy" decoding="async" alt="" width="522" height="274" aria-hidden="true">
-      <img class="board__deco board__deco--sunflower" src="assets/img/quests/q-sunflower.webp" loading="lazy" decoding="async" alt="" width="246" height="572" aria-hidden="true">
-      <img class="board__deco board__deco--sparks" src="assets/img/quests/q-sparks.webp" loading="lazy" decoding="async" alt="" width="336" height="269" aria-hidden="true">
-      <img class="board__deco board__deco--strawberry" src="assets/img/quests/q-btn-strawberry.webp" loading="lazy" decoding="async" alt="" width="246" height="270" aria-hidden="true">
-      <img class="board__deco board__deco--frog" src="assets/img/quests/q-btn-frog.webp" loading="lazy" decoding="async" alt="" width="198" height="168" aria-hidden="true">
-    </div>
-  </main>
-
-  <a class="page-header__back back-link ui-home-corner" href="index.html">
-    <svg class="back-arrow" viewBox="0 0 120 60" aria-hidden="true">
-      <path class="back-arrow__line" pathLength="1" d="M112 58C110 40 102 22 84 20C70 19 63 30 67 41C71 51 85 49 87 37C89 23 72 18 52 19L8 21"/>
-      <path class="back-arrow__head" pathLength="1" d="M23 8L7 21L23 32"/>
-    </svg>
-    <span data-marker="line" data-i18n="home">Home</span>
-  </a>
-
-  <a class="ui-legal-corner" href="legal.html" data-marker="fluo" data-i18n="legal">Legal notice</a>
-
-  <button class="ui-sound" type="button" data-sound-toggle aria-pressed="true">
-    <svg class="ui-sound__icon" viewBox="0 0 16 16" aria-hidden="true"><path class="ui-sound__body" d="M2 6h3l4-3v10l-4-3H2z"/><path class="ui-sound__waves" d="M11 5.5c1 .7 1.5 1.6 1.5 2.5s-.5 1.8-1.5 2.5M12.8 3.5C14.3 4.6 15 6.2 15 8s-.7 3.4-2.2 4.5"/><path class="ui-sound__off" d="M11 6l4 4M15 6l-4 4"/></svg>
-    <span data-sound-label>sound on</span>
-  </button>
-
-  <nav class="dock" aria-label="Main" data-i18n-aria="nav.main">
-    <a class="dock__item" href="works.html">
-      <span class="dock__icon"><img src="assets/img/home/sticker-folder.webp" srcset="assets/img/home/sticker-folder-m.webp 54w, assets/img/home/sticker-folder-l.webp 81w, assets/img/home/sticker-folder.webp 108w" sizes="(max-width: 40rem) 39px, 54px" alt="" width="108" height="84"></span>
-      <span class="dock__label" data-i18n="dock.works">works</span>
-    </a>
-    <a class="dock__item" href="quests.html" aria-current="page">
-      <span class="dock__icon"><img src="assets/img/home/sticker-plant-flowers.webp" srcset="assets/img/home/sticker-plant-flowers-xs.webp 80w, assets/img/home/sticker-plant-flowers-m.webp 159w, assets/img/home/sticker-plant-flowers-l.webp 239w, assets/img/home/sticker-plant-flowers.webp 318w" sizes="(max-width: 40rem) 39px, 54px" alt="" width="318" height="323"></span>
-      <span class="dock__label" data-i18n="dock.quests">quests</span>
-    </a>
-    <a class="dock__item" href="index.html#profile">
-      <span class="dock__icon dock__icon--photo"><img src="assets/img/home/dock-photo-imane.webp" srcset="assets/img/home/dock-photo-imane-m.webp 80w, assets/img/home/dock-photo-imane.webp 160w" sizes="(max-width: 40rem) 52px, 72px" alt="" width="160" height="160"></span>
-      <span class="dock__label" data-i18n="dock.profile">profile</span>
-    </a>
-  </nav>
-
-  <!-- One experiment = one pinned polaroid (title on a strip of tape, handwritten caption). -->
-  <template id="quest-template">
-    <li class="polaroid">
-      <img class="polaroid__tape" src="assets/img/quests/tape-kraft-5.webp" srcset="assets/img/quests/tape-kraft-5-xs.webp 35w, assets/img/quests/tape-kraft-5-m.webp 70w, assets/img/quests/tape-kraft-5-l.webp 105w, assets/img/quests/tape-kraft-5.webp 140w" sizes="38px" alt="" width="140" height="359" aria-hidden="true">
-      <article class="polaroid__card">
-        <span class="pin" data-pin aria-hidden="true"></span>
-        <h3 class="polaroid__label"><a class="polaroid__open" data-field="titre"></a></h3>
-        <span class="polaroid__number" data-field="numero" aria-hidden="true"></span>
-        <div class="polaroid__photo"><img data-field="apercu" alt="" width="720" height="576" decoding="async"><span class="polaroid__soon" data-i18n="quests.soon">Coming soon</span></div>
-        <div class="polaroid__caption">
-          <p class="polaroid__title" aria-hidden="true"><span class="folder__title-mark" data-field="titre"></span></p>
-          <p class="polaroid__line"><span class="status-icon" data-field="statut-icon" aria-hidden="true"></span><span class="sr-only" data-field="statut"></span><span data-field="description"></span></p>
-          <p class="polaroid__tools" data-field="outils"></p>
-          <a class="polaroid__link" data-field="lien" target="_blank" rel="noopener" data-marker="fluo" data-i18n="quests.view">View experiment →</a>
-        </div>
-      </article>
-    </li>
-  </template>
+<body>
+  <h1 class="sr-only">Side quests</h1>
+  <svg class="binder" viewBox="0 0 736 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Open ring binder with blank pages" shape-rendering="geometricPrecision">
+  <defs>
+    <linearGradient id="pageL" x1="0" x2="1"><stop offset="0" stop-color="#f5f5f5"/><stop offset=".92" stop-color="#f5f5f5"/><stop offset="1" stop-color="#f3f2f0"/></linearGradient>
+    <linearGradient id="pageR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".15" stop-color="#f3f3f3"/><stop offset="1" stop-color="#f0f0f0"/></linearGradient>
+    <linearGradient id="pageRv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".12" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".035"/></linearGradient>
+    <linearGradient id="spine" gradientUnits="userSpaceOnUse" x1="366" x2="371"><stop offset="0" stop-color="#8c8b89"/><stop offset=".12" stop-color="#8c8b89"/><stop offset=".2" stop-color="#13120e"/><stop offset=".4" stop-color="#13120e"/><stop offset=".42" stop-color="#4e4e40"/><stop offset=".6" stop-color="#6b6b5f"/><stop offset=".8" stop-color="#b2b2a8"/><stop offset="1" stop-color="#fffff6"/></linearGradient>
+    <linearGradient id="wire" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f0f0ea"/><stop offset=".45" stop-color="#a9a9a1"/><stop offset="1" stop-color="#55554f"/></linearGradient>
+    <filter id="soft" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="1.6"/></filter>
+  </defs>
+  <rect width="736" height="520" fill="#000"/>
+  <!-- left page -->
+  <rect x="75" y="52" width="291.4" height="417.5" fill="url(#pageL)"/>
+  <rect x="75" y="52" width="1" height="417.5" fill="#a0a0a0"/>
+  <rect x="75" y="52" width="291.4" height=".8" fill="#fff" opacity=".5"/>
+  <rect x="75" y="468.8" width="291.4" height=".8" fill="#6c6c6c" opacity=".8"/>
+  <rect x="364" y="52" width="2.4" height="417.5" fill="#000" opacity=".04"/>
+  <!-- spine -->
+  <rect x="366" y="52" width="5" height="417.5" fill="url(#spine)"/>
+  <!-- right page + the sheets under it -->
+  <rect x="664" y="53" width="3.2" height="415" fill="#e2e2e1"/>
+  <rect x="666" y="53" width="1" height="415" fill="#8f8f8b"/>
+  <rect x="371" y="50.6" width="293" height="417.4" fill="url(#pageR)"/>
+  <rect x="371" y="50.6" width="293" height="417.4" fill="url(#pageRv)"/>
+  <rect x="371" y="467.4" width="293" height=".8" fill="#6e6c6d" opacity=".8"/>
+  <rect x="371" y="50.6" width="1" height="417.4" fill="#fff"/>
+  <rect x="662" y="50.6" width="2" height="417.4" fill="#000" opacity=".05"/>
+  
+    <g class="ring" transform="translate(0 99)">
+      <ellipse cx="346" cy="5" rx="9" ry="6" fill="#000" opacity=".10" filter="url(#soft)"/>
+      <!-- left hole: cut through the page -->
+      <ellipse cx="344.5" cy="0" rx="4.1" ry="4.7" fill="#0d0d0b"/>
+      <path d="M347.2 -3 A4.1 4.7 0 0 1 347.2 3.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1"/>
+      <!-- right hole -->
+      <ellipse cx="393" cy="0.8" rx="3.7" ry="4.6" fill="#33332d"/>
+      <ellipse cx="393.3" cy="1.4" rx="2.2" ry="3" fill="#1b1b17"/>
+      <path d="M389.5 3.6 Q393 6.4 396.4 3.4" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.2"/>
+      <ellipse cx="383" cy="4.5" rx="11" ry="3" fill="#000" opacity=".12" filter="url(#soft)"/>
+      <!-- the wire, in front of the spine -->
+      <path d="M350.5 -0.4 C358 -3.2 372 -2.4 381 -0.4 C385 .4 388 1 389.4 2.4" fill="none" stroke="url(#wire)" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M350.5 0.6 C359 -0.2 372 .2 381 1.4 C385 1.9 387.6 2.2 389 2.8" fill="none" stroke="#5e5e58" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
+      <path d="M353 -1.9 C361 -3.2 372 -2.8 379 -1.4" fill="none" stroke="#fff" stroke-width=".8" opacity=".9" stroke-linecap="round"/>
+    </g>
+    <g class="ring" transform="translate(0 260.5)">
+      <ellipse cx="346" cy="5" rx="9" ry="6" fill="#000" opacity=".10" filter="url(#soft)"/>
+      <!-- left hole: cut through the page -->
+      <ellipse cx="344.5" cy="0" rx="4.1" ry="4.7" fill="#0d0d0b"/>
+      <path d="M347.2 -3 A4.1 4.7 0 0 1 347.2 3.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1"/>
+      <!-- right hole -->
+      <ellipse cx="393" cy="0.8" rx="3.7" ry="4.6" fill="#33332d"/>
+      <ellipse cx="393.3" cy="1.4" rx="2.2" ry="3" fill="#1b1b17"/>
+      <path d="M389.5 3.6 Q393 6.4 396.4 3.4" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.2"/>
+      <ellipse cx="383" cy="4.5" rx="11" ry="3" fill="#000" opacity=".12" filter="url(#soft)"/>
+      <!-- the wire, in front of the spine -->
+      <path d="M350.5 -0.4 C358 -3.2 372 -2.4 381 -0.4 C385 .4 388 1 389.4 2.4" fill="none" stroke="url(#wire)" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M350.5 0.6 C359 -0.2 372 .2 381 1.4 C385 1.9 387.6 2.2 389 2.8" fill="none" stroke="#5e5e58" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
+      <path d="M353 -1.9 C361 -3.2 372 -2.8 379 -1.4" fill="none" stroke="#fff" stroke-width=".8" opacity=".9" stroke-linecap="round"/>
+    </g>
+    <g class="ring" transform="translate(0 421)">
+      <ellipse cx="346" cy="5" rx="9" ry="6" fill="#000" opacity=".10" filter="url(#soft)"/>
+      <!-- left hole: cut through the page -->
+      <ellipse cx="344.5" cy="0" rx="4.1" ry="4.7" fill="#0d0d0b"/>
+      <path d="M347.2 -3 A4.1 4.7 0 0 1 347.2 3.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1"/>
+      <!-- right hole -->
+      <ellipse cx="393" cy="0.8" rx="3.7" ry="4.6" fill="#33332d"/>
+      <ellipse cx="393.3" cy="1.4" rx="2.2" ry="3" fill="#1b1b17"/>
+      <path d="M389.5 3.6 Q393 6.4 396.4 3.4" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.2"/>
+      <ellipse cx="383" cy="4.5" rx="11" ry="3" fill="#000" opacity=".12" filter="url(#soft)"/>
+      <!-- the wire, in front of the spine -->
+      <path d="M350.5 -0.4 C358 -3.2 372 -2.4 381 -0.4 C385 .4 388 1 389.4 2.4" fill="none" stroke="url(#wire)" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M350.5 0.6 C359 -0.2 372 .2 381 1.4 C385 1.9 387.6 2.2 389 2.8" fill="none" stroke="#5e5e58" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
+      <path d="M353 -1.9 C361 -3.2 372 -2.8 379 -1.4" fill="none" stroke="#fff" stroke-width=".8" opacity=".9" stroke-linecap="round"/>
+    </g>
+</svg>
 </body>
 </html>
