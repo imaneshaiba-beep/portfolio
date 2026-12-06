@@ -185,7 +185,7 @@
 .polaroid__card:has(.polaroid__open[href]) { cursor: pointer; }
 
 /* ---------- quest detail page ---------- */
-.quest-page { position: relative; width: min(92%, 72rem); margin-inline: auto; min-height: var(--vh, 100svh); box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; padding: clamp(5.5rem, 12vh, 7.5rem) 0 clamp(8.5rem, 17vh, 10.5rem); }
+.quest-page { position: relative; width: min(94%, 79rem); margin-inline: auto; min-height: var(--vh, 100svh); box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; padding: clamp(5.5rem, 12vh, 7.5rem) 0 clamp(8.5rem, 17vh, 10.5rem); }
 .quest-detail__hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
 .quest-detail__polaroid { position: relative; margin: 0; padding: .9rem .9rem 3.25rem; background: #fbfaf6; rotate: -2.5deg; box-shadow: 0 16px 34px rgb(41 28 18 / .16), 0 2px 4px rgb(41 28 18 / .08); }
 .quest-detail__polaroid .pin { left: 18%; }
@@ -265,6 +265,9 @@
 .quest-detail__clip { position: absolute; z-index: 4; width: clamp(2.6rem, 4vw, 3.6rem); height: auto; right: 14%; top: -1.5rem; rotate: 18deg; pointer-events: none; filter: drop-shadow(1px 3px 2px rgb(41 28 18 / .3)); }
 /* a torn gingham scrap tucked behind the print, like on the board */
 .quest-detail__hero { position: relative; }
-.quest-detail__scrap { position: absolute; z-index: 0; width: 46%; height: auto; left: 30%; bottom: -3%; rotate: 7deg; pointer-events: none; filter: drop-shadow(0 6px 12px rgb(41 28 18 / .18)); }
+.quest-detail__scrap { position: absolute; z-index: 0; width: 38%; height: auto; left: -3%; bottom: -9%; rotate: -5deg; pointer-events: none; filter: drop-shadow(0 6px 12px rgb(41 28 18 / .18)); }
 .quest-detail__polaroid { z-index: 1; }
 @media (max-width: 52rem) { .quest-detail__scrap { display: none; } }
+
+/* detail page: everything 10 % larger */
+.quest-detail { zoom: 1.1; }
