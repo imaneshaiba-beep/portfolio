@@ -1,85 +1,104 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Side quests — Shaiba Imane</title>
+  <script>
+    /* language: saved choice, else the browser language; French pages stay hidden until translated (max 1.5 s) */
+    try {
+      var q = (location.search.match(/[?&]lang=(fr|en)/) || [])[1]; var l = q || localStorage.getItem("lang") || ((navigator.language || "").toLowerCase().indexOf("fr") === 0 ? "fr" : "en");
+      document.documentElement.lang = l;
+      if (l === "fr") { document.documentElement.classList.add("i18n-pending"); setTimeout(function () { document.documentElement.classList.remove("i18n-pending"); }, 1500); }
+    } catch (e) {}
+  </script>
+  <script type="module" src="js/i18n.js"></script> <!-- first: translates before GSAP is even downloaded -->
+  <title data-i18n="title.quests">Side quests — Shaiba Imane</title>
+  <meta name="description" content="Shaiba Imane's playground: small front-end experiments with new tools and techniques, done, in progress and next.">
+  <!-- link previews (Teams, WhatsApp, LinkedIn, iMessage…): 1200 × 630 image, absolute URLs -->
+  <link rel="canonical" href="https://shaiba-imane.vercel.app/quests.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Shaiba Imane">
+  <meta property="og:title" content="Side quests — Shaiba Imane">
+  <meta property="og:description" content="Shaiba Imane&#x27;s playground: small front-end experiments with new tools and techniques, done, in progress and next.">
+  <meta property="og:url" content="https://shaiba-imane.vercel.app/quests.html">
+  <meta property="og:image" content="https://shaiba-imane.vercel.app/assets/og/quests.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Side quests board of Shaiba Imane: polaroids of front-end experiments linked by a red string">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f6f1e7">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://op2qjg9p.apicdn.sanity.io" crossorigin>
+  <link rel="preconnect" href="https://cdn.sanity.io"> <!-- no crossorigin: images are not CORS requests -->
+  <link rel="preload" href="assets/fonts/tox-typewriter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/i-eat-crayons.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/works.css">
   <link rel="stylesheet" href="css/reliure.css">
+  <script type="module" src="js/reliure.js"></script>
 </head>
-<body>
-  <h1 class="sr-only">Side quests</h1>
-  <svg class="binder" viewBox="0 0 736 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Open ring binder with blank pages" shape-rendering="geometricPrecision">
-  <defs>
-    <linearGradient id="pageL" x1="0" x2="1"><stop offset="0" stop-color="#f5f5f5"/><stop offset=".92" stop-color="#f5f5f5"/><stop offset="1" stop-color="#f3f2f0"/></linearGradient>
-    <linearGradient id="pageR" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".15" stop-color="#f3f3f3"/><stop offset="1" stop-color="#f0f0f0"/></linearGradient>
-    <linearGradient id="pageRv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".12" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".035"/></linearGradient>
-    <linearGradient id="spine" gradientUnits="userSpaceOnUse" x1="366" x2="371"><stop offset=".1" stop-color="#8c8b89"/><stop offset=".3" stop-color="#13120e"/><stop offset=".5" stop-color="#515147"/><stop offset=".7" stop-color="#6b6b5f"/><stop offset=".9" stop-color="#b2b2a8"/><stop offset="1" stop-color="#fffff6"/></linearGradient>
-    <linearGradient id="wire" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f0f0ea"/><stop offset=".45" stop-color="#a9a9a1"/><stop offset="1" stop-color="#55554f"/></linearGradient>
-    <filter id="soft" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="1.6"/></filter>
-  </defs>
-  <rect width="736" height="520" fill="#000"/>
-  <!-- left page -->
-  <rect x="75" y="51.85" width="291.4" height="417.55" fill="url(#pageL)"/>
-  <rect x="75" y="51.85" width="1" height="417.55" fill="#a0a0a0"/>
-  
-  
-  
-  <!-- spine -->
-  <rect x="366" y="51.85" width="5" height="417.55" fill="url(#spine)"/>
-  <!-- right page + the sheets under it -->
-  <rect x="664" y="53" width="2.9" height="415" fill="#e2e2e1"/>
-  <rect x="666" y="53" width="1" height="415" fill="#8f8f8b"/>
-  <rect x="371" y="50.9" width="293" height="417.55" fill="url(#pageR)"/>
-  <rect x="371" y="50.9" width="293" height="417.55" fill="url(#pageRv)"/>
-  
-  <rect x="371" y="50.9" width="1" height="417.55" fill="#fff"/>
-  <rect x="662" y="50.6" width="2" height="417.4" fill="#000" opacity=".05"/>
-  
-    <g class="ring" transform="translate(0 99)">
-      <ellipse cx="346" cy="5" rx="9" ry="6" fill="#000" opacity=".10" filter="url(#soft)"/>
-      <!-- left hole: cut through the page -->
-      <ellipse cx="344.5" cy="0" rx="3.7" ry="4.4" fill="#0d0d0b"/>
-      <path d="M347.2 -3 A4.1 4.7 0 0 1 347.2 3.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1"/>
-      <!-- right hole -->
-      <ellipse cx="393" cy="0.8" rx="3.7" ry="4.6" fill="#33332d"/>
-      <ellipse cx="393.3" cy="1.4" rx="2.2" ry="3" fill="#1b1b17"/>
-      <path d="M389.5 3.6 Q393 6.4 396.4 3.4" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.2"/>
-      <ellipse cx="383" cy="4.5" rx="11" ry="3" fill="#000" opacity=".12" filter="url(#soft)"/>
-      <!-- the wire, in front of the spine -->
-      <path d="M350.5 -0.4 C358 -3.2 372 -2.4 381 -0.4 C385 .4 388 1 389.4 2.4" fill="none" stroke="url(#wire)" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M350.5 0.6 C359 -0.2 372 .2 381 1.4 C385 1.9 387.6 2.2 389 2.8" fill="none" stroke="#5e5e58" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
-      <path d="M353 -1.9 C361 -3.2 372 -2.8 379 -1.4" fill="none" stroke="#fff" stroke-width=".8" opacity=".9" stroke-linecap="round"/>
-    </g>
-    <g class="ring" transform="translate(0 260.5)">
-      <ellipse cx="346" cy="5" rx="9" ry="6" fill="#000" opacity=".10" filter="url(#soft)"/>
-      <!-- left hole: cut through the page -->
-      <ellipse cx="344.5" cy="0" rx="3.7" ry="4.4" fill="#0d0d0b"/>
-      <path d="M347.2 -3 A4.1 4.7 0 0 1 347.2 3.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1"/>
-      <!-- right hole -->
-      <ellipse cx="393" cy="0.8" rx="3.7" ry="4.6" fill="#33332d"/>
-      <ellipse cx="393.3" cy="1.4" rx="2.2" ry="3" fill="#1b1b17"/>
-      <path d="M389.5 3.6 Q393 6.4 396.4 3.4" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.2"/>
-      <ellipse cx="383" cy="4.5" rx="11" ry="3" fill="#000" opacity=".12" filter="url(#soft)"/>
-      <!-- the wire, in front of the spine -->
-      <path d="M350.5 -0.4 C358 -3.2 372 -2.4 381 -0.4 C385 .4 388 1 389.4 2.4" fill="none" stroke="url(#wire)" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M350.5 0.6 C359 -0.2 372 .2 381 1.4 C385 1.9 387.6 2.2 389 2.8" fill="none" stroke="#5e5e58" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
-      <path d="M353 -1.9 C361 -3.2 372 -2.8 379 -1.4" fill="none" stroke="#fff" stroke-width=".8" opacity=".9" stroke-linecap="round"/>
-    </g>
-    <g class="ring" transform="translate(0 421)">
-      <ellipse cx="346" cy="5" rx="9" ry="6" fill="#000" opacity=".10" filter="url(#soft)"/>
-      <!-- left hole: cut through the page -->
-      <ellipse cx="344.5" cy="0" rx="3.7" ry="4.4" fill="#0d0d0b"/>
-      <path d="M347.2 -3 A4.1 4.7 0 0 1 347.2 3.6" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.1"/>
-      <!-- right hole -->
-      <ellipse cx="393" cy="0.8" rx="3.7" ry="4.6" fill="#33332d"/>
-      <ellipse cx="393.3" cy="1.4" rx="2.2" ry="3" fill="#1b1b17"/>
-      <path d="M389.5 3.6 Q393 6.4 396.4 3.4" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="1.2"/>
-      <ellipse cx="383" cy="4.5" rx="11" ry="3" fill="#000" opacity=".12" filter="url(#soft)"/>
-      <!-- the wire, in front of the spine -->
-      <path d="M350.5 -0.4 C358 -3.2 372 -2.4 381 -0.4 C385 .4 388 1 389.4 2.4" fill="none" stroke="url(#wire)" stroke-width="2.3" stroke-linecap="round"/>
-      <path d="M350.5 0.6 C359 -0.2 372 .2 381 1.4 C385 1.9 387.6 2.2 389 2.8" fill="none" stroke="#5e5e58" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
-      <path d="M353 -1.9 C361 -3.2 372 -2.8 379 -1.4" fill="none" stroke="#fff" stroke-width=".8" opacity=".9" stroke-linecap="round"/>
-    </g>
-</svg>
+<body class="page-works page-quests page-binder">
+  <a class="skip-link" href="#quests-title" data-i18n="skip.quests">Skip to quests</a>
+
+  <header class="page-header">
+    <a class="ui-site-name notranslate" translate="no" href="index.html" data-marker="fluo">Shaiba Imane</a>
+  </header>
+  <p class="tape-links tape-links--corner">
+    <a class="tape-link tape-link--linkedin" href="https://www.linkedin.com/in/imane-shaiba/" target="_blank" rel="noopener"><span class="tape-link__text">LinkedIn</span></a>
+    <a class="tape-link tape-link--contact" href="mailto:imane.shaiba@outlook.com"><span class="tape-link__text">Contact</span></a>
+  </p>
+
+  <main class="binder-stage">
+    <h1 class="sr-only" id="quests-title" data-i18n="quests.h1">Side quests — the lab</h1>
+    <p class="works__status" id="quests-status" role="status" data-status data-i18n="quests.loading">Loading quests…</p>
+
+    <!-- The ring binder: pages are built by js/reliure.js from the Sanity `quest` documents. Drag, swipe, click a page, or use the arrows. -->
+    <div class="book" data-book tabindex="0" role="group" aria-roledescription="book" aria-labelledby="quests-title">
+      <div class="book__pages" data-pages></div>
+      <svg class="book__rings" viewBox="0 0 591 417.55" aria-hidden="true" data-rings></svg>
+    </div>
+
+    <div class="book__nav" data-nav hidden>
+      <button type="button" class="book__btn" data-prev aria-label="Previous page" data-i18n-aria="quests.prev">←</button>
+      <p class="book__count" data-count aria-live="polite"></p>
+      <button type="button" class="book__btn" data-next aria-label="Next page" data-i18n-aria="quests.next">→</button>
+    </div>
+  </main>
+
+  <a class="page-header__back back-link ui-home-corner" href="index.html">
+    <svg class="back-arrow" viewBox="0 0 120 60" aria-hidden="true">
+      <path class="back-arrow__line" pathLength="1" d="M112 58C110 40 102 22 84 20C70 19 63 30 67 41C71 51 85 49 87 37C89 23 72 18 52 19L8 21"/>
+      <path class="back-arrow__head" pathLength="1" d="M23 8L7 21L23 32"/>
+    </svg>
+    <span data-marker="line" data-i18n="home">Home</span>
+  </a>
+
+  <a class="ui-legal-corner" href="legal.html" data-marker="fluo" data-i18n="legal">Legal notice</a>
+
+  <button class="ui-sound" type="button" data-sound-toggle aria-pressed="true">
+    <svg class="ui-sound__icon" viewBox="0 0 16 16" aria-hidden="true"><path class="ui-sound__body" d="M2 6h3l4-3v10l-4-3H2z"/><path class="ui-sound__waves" d="M11 5.5c1 .7 1.5 1.6 1.5 2.5s-.5 1.8-1.5 2.5M12.8 3.5C14.3 4.6 15 6.2 15 8s-.7 3.4-2.2 4.5"/><path class="ui-sound__off" d="M11 6l4 4M15 6l-4 4"/></svg>
+    <span data-sound-label>sound on</span>
+  </button>
+
+  <nav class="dock" aria-label="Main" data-i18n-aria="nav.main">
+    <a class="dock__item" href="works.html">
+      <span class="dock__icon"><img src="assets/img/home/sticker-folder.webp" srcset="assets/img/home/sticker-folder-m.webp 54w, assets/img/home/sticker-folder-l.webp 81w, assets/img/home/sticker-folder.webp 108w" sizes="(max-width: 40rem) 39px, 54px" alt="" width="108" height="84"></span>
+      <span class="dock__label" data-i18n="dock.works">works</span>
+    </a>
+    <a class="dock__item" href="quests.html" aria-current="page">
+      <span class="dock__icon"><img src="assets/img/home/sticker-plant-flowers.webp" srcset="assets/img/home/sticker-plant-flowers-xs.webp 80w, assets/img/home/sticker-plant-flowers-m.webp 159w, assets/img/home/sticker-plant-flowers-l.webp 239w, assets/img/home/sticker-plant-flowers.webp 318w" sizes="(max-width: 40rem) 39px, 54px" alt="" width="318" height="323"></span>
+      <span class="dock__label" data-i18n="dock.quests">quests</span>
+    </a>
+    <a class="dock__item" href="index.html#profile">
+      <span class="dock__icon dock__icon--photo"><img src="assets/img/home/dock-photo-imane.webp" srcset="assets/img/home/dock-photo-imane-m.webp 80w, assets/img/home/dock-photo-imane.webp 160w" sizes="(max-width: 40rem) 52px, 72px" alt="" width="160" height="160"></span>
+      <span class="dock__label" data-i18n="dock.profile">profile</span>
+    </a>
+  </nav>
 </body>
 </html>

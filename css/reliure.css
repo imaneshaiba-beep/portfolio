@@ -1,5 +1,127 @@
-/* Quests — DA 5 "reliure": step 1 = the open ring binder, redrawn in SVG on the 736 × 520 grid of the reference photo. */
-html, body { margin: 0; height: 100%; background: #000; }
-body { display: grid; place-items: center; overflow: hidden; }
-.binder { display: block; width: min(100vw, calc(100vh * 736 / 520)); height: auto; aspect-ratio: 736 / 520; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Quests — DA 5 "reliure": an open ring binder (white pages, silver rings) you can drag through.
+   The binder is drawn on the 591 × 417.55 grid of the reference photo: 1u = one reference pixel (see js/reliure.js). */
+
+/* ---------- black page, pale text; the paper keeps its dark ink ---------- */
+.page-binder {
+  --color-page-bg: #000;
+  --color-ink: #f6f1e7; --color-ink-a85: rgb(246 241 231 / .85); --color-ink-a55: rgb(246 241 231 / .55); --color-ink-muted: rgb(246 241 231 / .72);
+  --color-ink-a25: rgb(246 241 231 / .25); --color-ink-a12: rgb(246 241 231 / .12); --color-ink-a08: rgb(246 241 231 / .08);
+  background: #000; color: var(--color-ink); height: var(--vh); overflow: hidden; overscroll-behavior: none;
+}
+.page-binder .ui-home-corner { display: none; }
+.page-binder .page-header { position: relative; z-index: 6; }
+.page-binder :is(.tape-links, .book) {
+  --color-ink: #2b2420; --color-ink-a85: rgb(43 36 32 / .85); --color-ink-a55: rgb(43 36 32 / .55); --color-ink-muted: rgb(43 36 32 / .72);
+  --color-ink-a25: rgb(43 36 32 / .25); --color-ink-a12: rgb(43 36 32 / .12); --color-ink-a08: rgb(43 36 32 / .08); color: #2b2420;
+}
+
+.binder-stage { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; padding: clamp(3.5rem, 9vh, 5rem) 0 clamp(9rem, 20vh, 11rem); gap: 1.1rem; }
+.binder-stage .works__status:not(:empty) { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: var(--color-ink-muted); font-family: var(--font-handwritten); font-size: 1.6rem; margin: 0; width: auto; height: auto; clip: auto; overflow: visible; }
+
+/* ---------- the book ---------- */
+.book {
+  --ph: min(calc(var(--vh) - 17rem), calc(92vw / 1.416));
+  --u: calc(var(--ph) / 417.55);
+  position: relative; width: calc(var(--u) * 591); height: var(--ph); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; outline: none;
+}
+.book.is-dragging { cursor: grabbing; }
+.book:focus-visible { outline: 2px solid #f6f1e7; outline-offset: 10px; }
+.book__pages { position: absolute; inset: 0; perspective: calc(var(--ph) * 3.4); perspective-origin: 50% 40%; transform-style: preserve-3d; }
+
+.page, .sheet { position: absolute; top: 0; height: 100%; width: calc(var(--u) * 293); }
+.page--left { left: calc(var(--u) * 5); }
+.page--right, .sheet { left: calc(var(--u) * 298); }
+.sheet { transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+
+.face {
+  position: absolute; inset: 0; overflow: hidden; background: #f4f4f4; backface-visibility: hidden; -webkit-backface-visibility: hidden; color: #2b2420;
+  --hole-l: radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.4) at calc(100% - var(--u) * 22) var(--y), #0d0d0b 96%, transparent 100%);
+  --hole-r: radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.5) at calc(var(--u) * 22) var(--y), #33332d 96%, transparent 100%);
+}
+.face--back { transform: rotateY(180deg); }
+/* the three punched holes (left pages: next to the right edge, right pages: next to the left edge) */
+.face::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--holes); 
+}
+.face--l { --holes: radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.4) at calc(100% - var(--u) * 22) calc(var(--u) * 47.2), #0d0d0b 96%, transparent 100%), radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.4) at calc(100% - var(--u) * 22) calc(var(--u) * 208.7), #0d0d0b 96%, transparent 100%), radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.4) at calc(100% - var(--u) * 22) calc(var(--u) * 369.2), #0d0d0b 96%, transparent 100%); }
+.face--r { --holes: radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.5) at calc(var(--u) * 22) calc(var(--u) * 48), #33332d 96%, transparent 100%), radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.5) at calc(var(--u) * 22) calc(var(--u) * 209.5), #33332d 96%, transparent 100%), radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.5) at calc(var(--u) * 22) calc(var(--u) * 370), #33332d 96%, transparent 100%); }
+/* shade while a page turns (--shade is set in js) */
+.face::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: #000; opacity: calc(var(--shade, 0) * .32); }
+.face--r { background: linear-gradient(90deg, #f4f4f4, #f2f2f2 15%, #f0f0f0); }
+.sheet .face { box-shadow: 0 0 calc(var(--u) * 26) rgb(0 0 0 / calc(var(--shade, 0) * .55)); }
+
+/* page edge: the stack of sheets under the right page, like in the photo */
+.book__edge { position: absolute; top: calc(var(--u) * 1.4); right: calc(var(--u) * -2.9); width: calc(var(--u) * 2.9); height: calc(100% - var(--u) * 3); background: linear-gradient(90deg, #e2e2e1, #8f8f8b); }
+/* spine: the thin dark gap between the two pages */
+.book__spine { position: absolute; top: 0; left: calc(var(--u) * 295.5); width: calc(var(--u) * 5); height: 100%; pointer-events: none; z-index: 4;
+  background: linear-gradient(90deg, #f4f4f4 0, #8c8b89 10%, #13120e 30%, #515147 50%, #6b6b5f 70%, #b2b2a8 90%, #fffff6 100%); }
+.book__rings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; overflow: visible; }
+
+/* ---------- page contents (everything is in u, so it scales with the book) ---------- */
+.pg { position: absolute; inset: 0; z-index: 1; font-size: calc(var(--u) * 11.5); line-height: 1.5; }
+.pg > * { position: absolute; }
+.pg .tape { width: calc(var(--u) * 58); height: auto; filter: drop-shadow(0 1px 1px rgb(41 28 18 / .2)); pointer-events: none; }
+.pg .pin { position: absolute; width: calc(var(--u) * 17); height: calc(var(--u) * 24); translate: 0; background-size: contain; background-repeat: no-repeat; pointer-events: none; filter: drop-shadow(2px 4px 3px rgb(41 28 18 / .35)); }
+.pg .sticker { height: auto; pointer-events: none; filter: drop-shadow(1px 3px 3px rgb(41 28 18 / .3)); }
+
+/* photo page */
+.pg--photo .label { left: 50%; top: calc(var(--u) * 20); translate: -50% 0; padding: calc(var(--u) * 5) calc(var(--u) * 16); background: rgb(232 222 196 / .92); box-shadow: 0 1px 2px rgb(41 28 18 / .15); font-size: calc(var(--u) * 11); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; rotate: -1deg; }
+.pg--photo .shot { left: calc(var(--u) * 24); top: calc(var(--u) * 62); width: calc(var(--u) * 252); margin: 0; padding: calc(var(--u) * 9) calc(var(--u) * 9) calc(var(--u) * 38); background: #fff; rotate: -2.2deg; box-shadow: 0 calc(var(--u) * 7) calc(var(--u) * 16) rgb(41 28 18 / .22), 0 1px 2px rgb(41 28 18 / .15); }
+.pg--photo .shot img { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; background: #e9e6df; -webkit-user-drag: none; pointer-events: none; }
+.pg--photo .shot .soon { display: grid; place-items: center; aspect-ratio: 5 / 4; background: #ece8df; font-family: var(--font-handwritten); font-size: calc(var(--u) * 22); color: var(--color-ink-muted); }
+.pg--photo .shot .tape { left: 50%; top: calc(var(--u) * -17); translate: -50% 0; rotate: 90deg; width: calc(var(--u) * 52); }
+.pg--photo .shot .pin { left: calc(var(--u) * -5); top: calc(var(--u) * -14); background-image: url("../assets/img/quests/pin-wood-1.webp"); rotate: -10deg; }
+.pg--photo .num { right: calc(var(--u) * 26); bottom: calc(var(--u) * 24); font-family: var(--font-handwritten); font-size: calc(var(--u) * 78); line-height: 1; opacity: .92; }
+.pg--photo .sticker { left: calc(var(--u) * 30); bottom: calc(var(--u) * 40); width: calc(var(--u) * 46); rotate: -10deg; }
+
+/* text page */
+.pg--text { padding: 0; }
+.pg--text .kicker { left: calc(var(--u) * 30); top: calc(var(--u) * 34); font-size: calc(var(--u) * 10); letter-spacing: .14em; text-transform: uppercase; color: var(--color-ink-muted); }
+.pg--text .title { left: calc(var(--u) * 30); right: calc(var(--u) * 40); top: calc(var(--u) * 54); margin: 0; font-family: var(--font-handwritten); font-weight: 400; font-size: calc(var(--u) * 42); line-height: 1.12; }
+.pg--text .title span { background: linear-gradient(100deg, transparent .08em, var(--color-highlight) .2em, var(--color-highlight) calc(100% - .15em), transparent calc(100% - .03em)) no-repeat 0 72% / 100% .62em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pg--text .body { left: calc(var(--u) * 30); right: calc(var(--u) * 44); top: calc(var(--u) * 150); display: grid; gap: calc(var(--u) * 7); }
+.pg--text .line { display: flex; gap: calc(var(--u) * 8); align-items: flex-start; margin: 0; font-size: calc(var(--u) * 11.5); line-height: 1.5; }
+.pg--text .line .status-icon { width: calc(var(--u) * 13); height: calc(var(--u) * 13); margin-top: calc(var(--u) * 2); }
+.pg--text .tools { margin: 0; padding-left: calc(var(--u) * 21); font-size: calc(var(--u) * 9.5); color: var(--color-ink-muted); }
+.pg--text .links { display: grid; gap: calc(var(--u) * 3); padding-left: calc(var(--u) * 21); margin-top: calc(var(--u) * 2); }
+.pg--text .links a { justify-self: start; font-size: calc(var(--u) * 11); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; cursor: pointer; }
+.pg--text .links a:hover, .pg--text .links a:focus-visible { background: var(--color-highlight); }
+.pg--text .sticker { right: calc(var(--u) * 28); bottom: calc(var(--u) * 28); width: calc(var(--u) * 50); rotate: 12deg; }
+.pg--text .tape { right: calc(var(--u) * -10); top: calc(var(--u) * 14); rotate: 36deg; width: calc(var(--u) * 54); }
+
+/* intro page (left, first spread) */
+.pg--intro .kicker { left: 0; right: 0; top: calc(var(--u) * 40); text-align: center; font-size: calc(var(--u) * 10); letter-spacing: .14em; text-transform: uppercase; color: var(--color-ink-muted); }
+.pg--intro .big { left: 0; right: 0; top: calc(var(--u) * 62); margin: 0; text-align: center; font-family: var(--font-handwritten); font-weight: 400; font-size: calc(var(--u) * 66); line-height: .98; }
+.pg--intro .text { left: calc(var(--u) * 34); right: calc(var(--u) * 42); top: calc(var(--u) * 224); margin: 0; text-align: center; font-family: var(--font-handwritten); font-size: calc(var(--u) * 17); line-height: 1.3; }
+.pg--intro .sub { left: 0; right: 0; top: calc(var(--u) * 296); margin: 0; text-align: center; font-size: calc(var(--u) * 9.5); letter-spacing: .1em; text-transform: uppercase; color: var(--color-ink-muted); }
+.pg--intro .legend { left: calc(var(--u) * 34); right: calc(var(--u) * 42); bottom: calc(var(--u) * 34); display: grid; gap: calc(var(--u) * 6); margin: 0; padding: 0; list-style: none; font-size: calc(var(--u) * 10.5); }
+.pg--intro .legend li { display: flex; gap: calc(var(--u) * 8); align-items: center; }
+.pg--intro .legend .status-icon { margin: 0; width: calc(var(--u) * 12); height: calc(var(--u) * 12); }
+.pg--intro .tape--a { left: calc(var(--u) * -8); top: calc(var(--u) * 14); rotate: -36deg; }
+.pg--intro .tape--b { right: calc(var(--u) * 14); top: calc(var(--u) * 10); rotate: 6deg; width: calc(var(--u) * 50); }
+.pg--intro .sticker { right: calc(var(--u) * 30); top: calc(var(--u) * 336); width: calc(var(--u) * 40); rotate: 14deg; }
+.pg--intro .pin { left: calc(var(--u) * 44); top: calc(var(--u) * 18); background-image: url("../assets/img/quests/pin-wood-2.webp"); rotate: 8deg; }
+
+/* last page (right of the last spread) */
+.pg--end .big { left: calc(var(--u) * 30); right: calc(var(--u) * 30); top: calc(var(--u) * 150); margin: 0; text-align: center; font-family: var(--font-handwritten); font-weight: 400; font-size: calc(var(--u) * 34); line-height: 1.15; }
+.pg--end .sub { left: calc(var(--u) * 30); right: calc(var(--u) * 30); top: calc(var(--u) * 232); margin: 0; text-align: center; color: var(--color-ink-muted); font-size: calc(var(--u) * 10.5); }
+.pg--end .sticker { left: 50%; top: calc(var(--u) * 276); width: calc(var(--u) * 40); translate: -50% 0; rotate: -8deg; }
+
+/* ---------- status icon (also used by the intro legend) ---------- */
+.book .status-icon { flex: none; position: relative; display: inline-block; border: 1.5px solid #2b2420; border-radius: 50%; box-sizing: border-box; }
+.book .status-icon--done::after { content: ""; position: absolute; left: 31%; top: 10%; width: 28%; height: 52%; border: solid #2b2420; border-width: 0 2px 2px 0; rotate: 45deg; }
+.book .status-icon--in-progress { background: linear-gradient(90deg, var(--color-backdrop-yellow) 50%, transparent 50%); }
+.book .status-icon--next { border-style: dashed; opacity: .7; }
+
+/* ---------- controls under the book ---------- */
+.book__nav { display: flex; align-items: center; gap: 1.1rem; z-index: 6; }
+.book__nav[hidden] { display: none; }
+.book__btn { width: 2.4rem; height: 2.4rem; border: 1.5px solid var(--color-ink); border-radius: 50%; background: transparent; color: var(--color-ink); font: 1.1rem/1 var(--font-body); cursor: pointer; transition: background-color .2s ease, color .2s ease, opacity .2s ease; }
+.book__btn:hover:not(:disabled), .book__btn:focus-visible { background: var(--color-ink); color: #000; }
+.book__btn:disabled { opacity: .3; cursor: default; }
+.book__count { margin: 0; min-width: 4.5rem; text-align: center; font-size: .875rem; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+
+.ui-legal-corner { position: fixed; right: var(--edge); bottom: clamp(1rem, 3.33vh, 2.25rem); z-index: 55; margin: 0; }
+@media (max-width: 52rem) { .book { --ph: min(calc(var(--vh) - 19rem), calc(94vw / 1.416)); } }
+@media (prefers-reduced-motion: reduce) { .book__btn { transition: none; } }
