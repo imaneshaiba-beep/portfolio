@@ -8,6 +8,12 @@
 .binder-stage { position: fixed; inset: 0; display: grid; justify-items: center; align-items: start; padding-top: clamp(3rem, 6.5vh, 3.8rem); }
 .binder-stage .works__status:not(:empty) { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: var(--color-ink-muted); font-family: var(--font-handwritten); font-size: 1.6rem; margin: 0; width: auto; height: auto; clip: auto; overflow: visible; }
 
+/* ---------- paper texture of the pages: fine grain + soft mottling (SVG noise, no image) ---------- */
+.book {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .33 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .36 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+}
+
 /* ---------- the book ---------- */
 .book {
   --ph: min(calc(var(--vh) - 4.6rem), calc(97vw / 1.416));
@@ -39,7 +45,8 @@
 /* shade while a page turns (--shade is set in js) */
 .face::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: var(--shade, 0); background: linear-gradient(90deg, rgb(0 0 0 / .42), rgb(0 0 0 / .08) 45%, rgb(255 255 255 / .28) 100%); }
 .face--back::after { background: linear-gradient(270deg, rgb(0 0 0 / .42), rgb(0 0 0 / .08) 45%, rgb(255 255 255 / .28) 100%); }
-.face--r { background: linear-gradient(90deg, #f4f4f4, #f2f2f2 15%, #f0f0f0); }
+.face:not(.face--cover) { background: var(--grain), var(--mottle), #f4f4f4; background-size: 240px 240px, 600px 600px, auto; background-blend-mode: multiply, multiply, normal; }
+.face--r:not(.face--cover) { background: var(--grain), var(--mottle), linear-gradient(90deg, #f4f4f4, #f2f2f2 15%, #f0f0f0); background-size: 240px 240px, 600px 600px, auto; background-blend-mode: multiply, multiply, normal; }
 .sheet .face { box-shadow: 0 0 calc(var(--u) * 30) rgb(0 0 0 / calc(var(--shade, 0) * .5)); }
 /* shadow of the turning page on the page under it */
 .cast { position: absolute; top: 0; height: 100%; left: calc(var(--u) * 298); width: 0; pointer-events: none; opacity: 0; }
@@ -141,8 +148,6 @@
 .pg--cover .tape--b { right: calc(var(--u) * 14); top: calc(var(--u) * 266); rotate: -30deg; width: calc(var(--u) * 52); }
 .pg--cover .sticker--star { right: calc(var(--u) * 22); top: calc(var(--u) * 92); width: calc(var(--u) * 46); rotate: 14deg; }
 .pg--cover .sticker--btn { left: calc(var(--u) * 20); top: calc(var(--u) * 252); width: calc(var(--u) * 42); rotate: -10deg; }
-.page--left .face--blank { background: #f4f4f4; }
-.page--right .face--blank { background: linear-gradient(90deg, #f4f4f4, #f0f0f0); }
 
 /* ---------- controls: arrows on the sides, counter at the top (the book takes the room) ---------- */
 .book__nav { position: fixed; inset: 0; pointer-events: none; display: block; }
