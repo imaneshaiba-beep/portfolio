@@ -232,12 +232,14 @@
 }
 
 /* ---------- large screens: the text page is aligned on the photo page ----------
-   one left edge (clear of the tape) · top line level with the "Quest" label · link level with the bottom of the print */
+   one left edge (clear of the tape) · the text is exactly as tall as the print: first line level with its top, link level with its bottom */
 @media (min-width: 60.01rem) {
-  .pg--text { bottom: calc(var(--u) * 123.5); padding: calc(var(--u) * 23) calc(var(--u) * 22) 0 calc(var(--u) * 46); }
+  .pg--text { bottom: calc(var(--u) * 123.5); padding: calc(var(--u) * 62 - var(--t) * 3) calc(var(--u) * 22) 0 calc(var(--u) * 46); }
   .pg--text .body { margin-top: auto; max-width: calc(var(--u) * 208); }
   .pg--text .line { gap: 0; }
   .pg--text .line .status-icon { display: none; }   /* the status is already written above the title */
   .pg--text .tools, .pg--text .links { padding-left: 0; }
   .pg--text .sticker { bottom: calc(var(--u) * -97.5); }
+  .pg--text .title { margin-top: calc(var(--t) * 12); line-height: 1.05; }
+  .pg--text .links a { line-height: 1.2; }
 }
