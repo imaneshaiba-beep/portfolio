@@ -67,7 +67,7 @@
 .pg--photo .shot .tape { left: 50%; top: calc(var(--u) * -9); translate: -50% 0; rotate: -3deg; width: calc(var(--u) * 54); }
 .pg--photo .shot .pin { left: calc(var(--u) * -5); top: calc(var(--u) * -14); background-image: url("../assets/img/quests/pin-wood-1.webp"); rotate: -10deg; }
 .pg--photo .num { right: calc(var(--u) * 26); bottom: calc(var(--u) * 24); font-family: var(--font-handwritten); font-size: calc(var(--u) * 78); line-height: 1; opacity: .92; }
-.pg--photo .sticker { left: calc(var(--u) * 30); bottom: calc(var(--u) * 40); width: calc(var(--u) * 46); rotate: -10deg; }
+.pg--photo .sticker { left: calc(var(--u) * 8); top: calc(var(--u) * 252); width: calc(var(--u) * 46); rotate: -10deg; }
 
 /* text page */
 .pg--text { padding: 0; }
@@ -81,7 +81,7 @@
 .pg--text .links { display: grid; gap: calc(var(--u) * 3); padding-left: calc(var(--u) * 21); margin-top: calc(var(--u) * 2); }
 .pg--text .links a { justify-self: start; font-size: calc(var(--u) * 11); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; }
 .pg--text .links a:hover, .pg--text .links a:focus-visible { background: var(--color-highlight); }
-.pg--text .sticker { right: calc(var(--u) * 28); bottom: calc(var(--u) * 28); width: calc(var(--u) * 50); rotate: 12deg; }
+.pg--text .sticker { left: calc(var(--u) * 16); bottom: calc(var(--u) * 26); width: calc(var(--u) * 50); rotate: 12deg; }
 .pg--text .tape { left: calc(var(--u) * -12); top: calc(var(--u) * 12); rotate: -38deg; width: calc(var(--u) * 54); }
 
 /* intro page (left, first spread) */
@@ -94,7 +94,7 @@
 .pg--intro .legend .status-icon { margin: 0; width: calc(var(--u) * 12); height: calc(var(--u) * 12); }
 .pg--intro .tape--a { left: calc(var(--u) * -8); top: calc(var(--u) * 14); rotate: -36deg; }
 .pg--intro .tape--b { right: calc(var(--u) * 14); top: calc(var(--u) * 10); rotate: 6deg; width: calc(var(--u) * 50); }
-.pg--intro .sticker { right: calc(var(--u) * 30); top: calc(var(--u) * 336); width: calc(var(--u) * 40); rotate: 14deg; }
+.pg--intro .sticker { right: calc(var(--u) * 20); top: calc(var(--u) * 160); width: calc(var(--u) * 40); rotate: 14deg; }
 .pg--intro .pin { left: calc(var(--u) * 44); top: calc(var(--u) * 18); background-image: url("../assets/img/quests/pin-wood-2.webp"); rotate: 8deg; }
 
 /* last page (right of the last spread) */
