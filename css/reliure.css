@@ -23,7 +23,7 @@
   position: relative; width: calc(var(--u) * 591); height: var(--ph); touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none;
 }
 .book:focus-visible { outline: 2px solid var(--color-brick); outline-offset: 10px; }
-.book__pages, .book__rings { translate: calc(var(--u) * var(--sh, -146.5)) 0; }
+.book__pages, .book__rings, .book__spine { translate: calc(var(--u) * var(--sh, -146.5)) 0; }
 .book__pages { position: absolute; inset: 0; filter: drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 18) rgb(41 28 18 / .28)); perspective: calc(var(--ph) * 3.4); perspective-origin: 50% 40%; transform-style: preserve-3d; }
 
 .page, .sheet { position: absolute; top: 0; height: 100%; width: calc(var(--u) * 293); }

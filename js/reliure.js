@@ -160,7 +160,8 @@ function build(quests) {
     pagesEl.append(cast, sheet);
     return { el: sheet, cast, front: d.front, back: d.back };
   });
-  pagesEl.append(el("div", "book__spine", { "aria-hidden": "true" }));
+  book.querySelector(".book__spine")?.remove();
+  book.insertBefore(el("div", "book__spine", { "aria-hidden": "true" }), ringsEl);
   ringsSvg();
   nav.hidden = false;
   render();
