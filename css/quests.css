@@ -242,7 +242,6 @@
 /* ---------- more of the home page kit around the board (stickers, buttons, torn papers) ---------- */
 .board__deco--tartan { width: clamp(9rem, 16vw, 15rem); top: -2.5rem; right: -3%; rotate: 8deg; z-index: 0; }
 .board__deco--gingham { width: clamp(10rem, 18vw, 17rem); top: 66%; right: -4%; rotate: -6deg; z-index: 0; }
-.board__deco--dino { width: clamp(3.5rem, 6vw, 5.5rem); top: 3%; left: 1%; rotate: -8deg; z-index: 6; }
 .board__deco--sunflower { width: clamp(2.6rem, 4vw, 3.8rem); top: 33%; right: 1%; rotate: 10deg; z-index: 6; }
 .board__deco--sparks { width: clamp(3.5rem, 6vw, 5.5rem); top: 40%; left: 4%; rotate: -10deg; }
 .board__deco--strawberry { width: clamp(3rem, 5vw, 4.5rem); top: 14%; right: 24%; rotate: 14deg; z-index: 6; }
@@ -255,7 +254,6 @@
 .board__deco--cursor { width: clamp(2rem, 3vw, 2.8rem); top: 20%; left: 45%; rotate: -12deg; z-index: 6; }
 @media (max-width: 52rem) {
   .board__deco--tartan, .board__deco--gingham, .board__deco--sparks, .board__deco--strawberry, .board__deco--frog, .board__deco--daisy, .board__deco--pin, .board__deco--clip, .board__deco--notepink, .board__deco--noteblue, .board__deco--cursor { display: none; }
-  .board__deco--dino { top: -2rem; left: auto; right: 4%; } .board__deco--sunflower { top: 6%; right: 2%; }
 }
 
 /* detail page: scraps of the home page kit around the polaroid so the page never feels empty */
@@ -263,7 +261,7 @@
 .quest-deco--gingham { width: clamp(9rem, 16vw, 15rem); right: -4%; bottom: 14%; rotate: -6deg; }
 .quest-deco--daisy { width: clamp(2.6rem, 4vw, 3.6rem); right: 18%; bottom: 20%; rotate: 8deg; z-index: 2; }
 .quest-deco--sparks { width: clamp(3.5rem, 6vw, 5.5rem); left: -2%; bottom: 14%; rotate: -10deg; }
-.quest-deco--dino { width: clamp(3.2rem, 5vw, 4.8rem); right: 1%; top: 14%; rotate: 8deg; }
-.quest-deco--clip { width: clamp(2.6rem, 4vw, 3.6rem); left: 4%; top: 12%; rotate: -20deg; z-index: 3; }
 .quest-detail { position: relative; z-index: 1; }
 @media (max-width: 52rem) { .quest-deco { display: none; } }
+/* the paper clip grips the top edge of the print (it turns with it) */
+.quest-detail__clip { position: absolute; z-index: 4; width: clamp(2.6rem, 4vw, 3.6rem); height: auto; right: 14%; top: -1.5rem; rotate: 18deg; pointer-events: none; filter: drop-shadow(1px 3px 2px rgb(41 28 18 / .3)); }
