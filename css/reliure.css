@@ -10,8 +10,10 @@
 
 /* ---------- paper texture of the pages: fine grain + soft mottling (SVG noise, no image) ---------- */
 .book {
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .33 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  --mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .36 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  /* fine grain, short horizontal fibres, soft crumple: all drawn with SVG noise (no image) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .24 0 0 0 .34 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --fibres: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .32 0 0 0 .30 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --crumple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .3 0 0 0 .22 -.04'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
 }
 
 /* ---------- the book ---------- */
@@ -35,6 +37,8 @@
   --hole-r: radial-gradient(ellipse calc(var(--u) * 3.7) calc(var(--u) * 4.5) at calc(var(--u) * 22) var(--y), #33332d 96%, transparent 100%);
 }
 .face--back { transform: rotateY(180deg); }
+.face:not(.face--cover) { background: var(--grain), var(--fibres), var(--crumple), #f6f2ea; background-size: 240px 240px, 320px 320px, 520px 520px, auto; }
+.face--r:not(.face--cover) { background: var(--grain), var(--fibres), var(--crumple), linear-gradient(90deg, #f6f2ea, #f4f0e7 18%, #f1ece2); background-size: 240px 240px, 320px 320px, 520px 520px, auto; }
 /* the three punched holes (left pages: next to the right edge, right pages: next to the left edge) */
 .face::before {
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -45,8 +49,6 @@
 /* shade while a page turns (--shade is set in js) */
 .face::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: var(--shade, 0); background: linear-gradient(90deg, rgb(0 0 0 / .42), rgb(0 0 0 / .08) 45%, rgb(255 255 255 / .28) 100%); }
 .face--back::after { background: linear-gradient(270deg, rgb(0 0 0 / .42), rgb(0 0 0 / .08) 45%, rgb(255 255 255 / .28) 100%); }
-.face:not(.face--cover) { background: var(--grain), var(--mottle), #f4f4f4; background-size: 240px 240px, 600px 600px, auto; background-blend-mode: normal, normal, normal; }
-.face--r:not(.face--cover) { background: var(--grain), var(--mottle), linear-gradient(90deg, #f4f4f4, #f2f2f2 15%, #f0f0f0); background-size: 240px 240px, 600px 600px, auto; background-blend-mode: normal, normal, normal; }
 .sheet .face { box-shadow: 0 0 calc(var(--u) * 30) rgb(0 0 0 / calc(var(--shade, 0) * .5)); }
 /* shadow of the turning page on the page under it */
 .cast { position: absolute; top: 0; height: 100%; left: calc(var(--u) * 298); width: 0; pointer-events: none; opacity: 0; }
