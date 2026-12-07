@@ -76,8 +76,10 @@
   --tab-offset: calc(4% + var(--i, 0) * 21%);     /* tabs step to the right, like dividers */
   position: relative;
   transform-origin: 50% 0%;
-  filter: drop-shadow(0 -6px 18px rgb(41 28 18 / .08)) drop-shadow(0 10px 30px rgb(41 28 18 / .10));
 }
+/* shadows are box-shadows: a CSS filter on the whole folder was redrawn while scrolling and softened the text */
+.folder__tab { box-shadow: 0 -6px 14px -6px rgb(41 28 18 / .12); }
+.folder__body { box-shadow: 0 -6px 18px rgb(41 28 18 / .08), 0 10px 30px rgb(41 28 18 / .10); }
 .folder:nth-child(3n + 2) { --folder-color: var(--color-folder-kraft); }
 .folder:nth-child(3n + 3) { --folder-color: var(--color-backdrop-yellow); }
 .folder:nth-child(4n + 4) { --tab-offset: 10%; }
@@ -105,7 +107,7 @@
 .folder__tab::after, .folder__body::after { /* paper grain */
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .24 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: .4; mix-blend-mode: multiply;
+  opacity: .32;                 /* no blend mode: it forced a repaint of the whole folder at each frame */
 }
 
 .folder__text { display: flex; flex-direction: column; gap: clamp(.6rem, 1.8vh, 1.1rem); max-width: 34rem; }
@@ -192,3 +194,6 @@
   .is-pile .folder { position: sticky; top: calc(.75rem + var(--i, 0) * .6rem); }
   .is-pile .folder.no-stick { position: relative; top: auto; }
 }
+
+/* while the folders move, the dock uses a plain blur (the glass refraction is costly to redraw) */
+body.is-scrolling .dock.is-liquid { backdrop-filter: blur(2.5px) saturate(150%) brightness(1.07); }

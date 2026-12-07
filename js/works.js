@@ -163,9 +163,9 @@ function stackMode(folders) {
       start: "top top",
       end: () => "+=" + Math.round((n - 1) * window.innerHeight * 0.9),
       pin: true,
-      scrub: 0.6,
+      scrub: 0.2,             // follows the finger / wheel closely
       invalidateOnRefresh: true,
-      snap: n > 1 ? { snapTo: "labels", duration: { min: 0.2, max: 0.6 }, delay: 0.12, ease: "power1.inOut" } : false,
+      snap: n > 1 ? { snapTo: "labelsDirectional", duration: { min: 0.2, max: 0.4 }, delay: 0.05, ease: "power2.out" } : false,
       onUpdate: (self) => {
         const idx = Math.round(self.progress * (n - 1));
         if (idx === current) return;
@@ -188,6 +188,12 @@ function stackMode(folders) {
 
 function stackFolders(folders) {
   if (!folders.length) return;
+  let idle = 0;
+  window.addEventListener("scroll", () => {
+    document.body.classList.add("is-scrolling");
+    clearTimeout(idle);
+    idle = setTimeout(() => document.body.classList.remove("is-scrolling"), 180);
+  }, { passive: true });
   setProgress(0, folders.length);
   const canStack = window.gsap && window.ScrollTrigger && !reduceMotion && window.matchMedia("(min-width: 52rem)").matches;
   if (window.gsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
