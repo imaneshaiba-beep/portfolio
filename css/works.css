@@ -197,3 +197,19 @@
 
 /* while the folders move, the dock uses a plain blur (the glass refraction is costly to redraw) */
 body.is-scrolling .dock.is-liquid { backdrop-filter: blur(2.5px) saturate(150%) brightness(1.07); }
+
+/* pinned folders: the text starts at the top so the dock never covers the project link */
+.is-stacked .folder__text { align-self: start; }
+@media (max-height: 62rem) {
+  .is-stacked .folder__body { padding-top: clamp(.9rem, 2.4vh, 2rem); }
+  .is-stacked .folder__text { gap: clamp(.35rem, 1vh, .8rem); }
+  .is-stacked .folder__title { font-size: clamp(2rem, min(4.4vw, 6vh), 4rem); line-height: 1.05; }
+  .is-stacked .folder__meta > div { padding-block: clamp(.12rem, .45vh, .4rem); }
+}
+@media (max-height: 52rem) {
+  .is-stacked .folder__description { font-size: .875rem; line-height: 1.4; }
+  .is-stacked .folder__meta { font-size: .8125rem; line-height: 1.15rem; }
+  .is-stacked .folder__title { font-size: clamp(1.75rem, 5vh, 2.5rem); }
+  .is-stacked .folder__meta > div:last-child { order: -1; }   /* short screens: the link comes first */
+  .is-stacked .folder__meta { display: flex; flex-direction: column; }
+}
