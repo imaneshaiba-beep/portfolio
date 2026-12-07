@@ -171,7 +171,7 @@
 .book__count { position: fixed; left: 50%; top: clamp(1.1rem, 3.6vh, 2rem); translate: -50% 0; z-index: 6; }
 
 /* ---------- previous / next: pixel arrows (like the pixel stickers of the home page) beside the binder ---------- */
-.book__nav .book__btn { position: fixed; top: 40%; width: 3.6rem; height: 3.6rem; display: grid; place-items: center; padding: 0; border: 0; background: none; transition: translate .15s steps(3), opacity .2s ease; }
+.book__nav .book__btn { position: fixed; top: calc(50% - .4rem); width: 3.6rem; height: 3.6rem; display: grid; place-items: center; padding: 0; border: 0; background: none; transition: translate .15s steps(3), opacity .2s ease; }
 .book__btn svg { width: 3rem; height: 3rem; overflow: visible; }
 /* the shadow is on the button's drawing box, so it stays bottom right on the mirrored arrow too */
 .book__btn { filter: drop-shadow(4px 4px 0 var(--color-ink)); }
