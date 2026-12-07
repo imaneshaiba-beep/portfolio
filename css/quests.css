@@ -264,3 +264,7 @@
 /* detail page: everything 10 % larger */
 .quest-detail { zoom: 1.1; }
 
+
+/* detail sheet: each label stays level with its value, and long tool lists wrap inside the page */
+.quest-detail__meta > div { align-items: center; }
+.quest-detail__meta dd { min-width: 0; overflow-wrap: anywhere; }

@@ -75,6 +75,12 @@
   .dock__item { width: 4.25rem; }
   .dock__icon { width: 3.25rem; height: 3.25rem; border-radius: .875rem; }
   .dock__label { font-size: .9375rem; }
+  /* phones: text scrolls right under the dock, so the glass is frosted and nearly opaque (no refraction) */
+  .dock, .dock.is-liquid {
+    background: rgb(253 248 232 / .93);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
 }
 
 /* ---------- highlighter on hover (shared; spans added by js/marker.js) ---------- */
