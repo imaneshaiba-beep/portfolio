@@ -246,3 +246,6 @@
   .pg--text .title { margin-top: calc(var(--t) * 12); line-height: 1.05; }
   .pg--text .links a { line-height: 1.2; }
 }
+
+/* Rise Art: its title is highlighted in the mauve of the project */
+.pg--text[data-quest="rise-art-japonisme"] .title span { --color-highlight: rgb(160 110 230 / .6); }

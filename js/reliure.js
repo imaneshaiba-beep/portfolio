@@ -93,7 +93,7 @@ function textPage(q, i) {
     (q.outils || []).length ? el("p", "tools", { text: q.outils.join(" · ") }) : null,
     links,
   ]);
-  return el("div", "pg pg--text", {}, [
+  return el("div", "pg pg--text", { "data-quest": q.slug || "" }, [
     tape(),
     el("p", "kicker", { text: `${t("quests.number", { n: pad(i + 1) })} · ${STATUS_LABEL[st]}` }),
     el("h2", "title", {}, [el("span", "", { text: q.titre || "" })]),
