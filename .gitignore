@@ -10,3 +10,6 @@ studio/tsconfig.tsbuildinfo
 .vercel/
 .vercel
 .env*
+
+# source buttons of the intro, kept locally (not used by the site)
+assets/img/intro/

@@ -3,6 +3,7 @@
 import { t } from "./i18n.js"; // first: translates the page before anything else runs
 import { sanityQuery, imageUrl } from "./sanity.js";
 import { play, initSoundToggle } from "./sound.js";
+import { mockupFor } from "./mockups.js";
 import "./glass.js";
 
 const QUERY = `*[_type == "quest"] | order(ordre asc) {
@@ -34,15 +35,6 @@ function el(tag, cls, attrs = {}, children = []) {
 const sticker = (name, w, h) => el("img", "sticker", { src: `${IMG}${name}.webp`, alt: "", width: w, height: h, "aria-hidden": "true", draggable: "false" });
 const tape = (cls = "") => el("img", `tape ${cls}`.trim(), { src: "assets/img/home/tape-kraft.webp", alt: "", width: 300, height: 157, "aria-hidden": "true", draggable: "false" });
 const pad = (n) => String(n).padStart(2, "0");
-// laptop mockups that replace the Sanity cover for these quests
-const mockup = (slug = "") => { const m = slug.match(/rise|gesture|tactus|memory/i); return m ? `${IMG}preview-${m[0].toLowerCase()}-mockup.jpg?v=3` : ""; };
-const MOCKUP_ALT = {
-  rise: "Rise Art on a laptop: the dark gallery of Japanese prints tinted violet and blue",
-  gesture: "Gesture Lab on a laptop: a glossy iridescent 3D shape on a white page",
-  tactus: "Tactus on a tablet with a keyboard: the word Tactus in white on black",
-  memory: "Horizontal Memory on a phone: a black and white photo with its date and caption",
-};
-
 // phones held upright: one page at a time, so each sheet takes two steps (look right, then turn)
 const phone = window.matchMedia("(max-width: 52rem) and (orientation: portrait)");
 let single = phone.matches;
@@ -71,8 +63,8 @@ function photoPage(q, i) {
   if (hasImg) {
     const img = el("img", "", { alt: q.apercu.alt || "", width: 720, height: 576, decoding: "async", draggable: "false" });
     img.src = q.apercu.ext === "gif" ? q.apercu.url : imageUrl(q.apercu, { width: 720, height: 576 });
-    const m = mockup(q.slug);
-    if (m) { img.src = m; img.alt = MOCKUP_ALT[m.match(/preview-(\w+)-/)[1]]; }
+    const mockup = mockupFor(q.slug);
+    if (mockup) { img.src = mockup.src; img.alt = mockup.alt; }
     if (i > 1) img.loading = "lazy";
     fig.prepend(img);
   } else fig.prepend(el("div", "soon", { text: t("quests.soon") }));
@@ -150,7 +142,6 @@ function build(quests) {
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (x) => 1 - Math.pow(1 - x, 3);
 
-const U = () => book.getBoundingClientRect().width / 591;
 function render() {
   let turned = pos, pan = 0;                    // sheets turned, and (phones) 0 = left page … 1 = right page
   if (single) {
@@ -169,17 +160,20 @@ function render() {
     const a = ease(p) * 180;                    // eased angle: the page lifts, then falls
     const rad = (a * Math.PI) / 180, sin = Math.sin(rad), cos = Math.cos(rad);
     // the free edge rises and the page flutters a little while it turns
-    s.el.style.transform = `translateZ(${(sin * 6).toFixed(2)}u) rotateY(${-a}deg) rotateZ(${(-sin * 0.9).toFixed(2)}deg) skewY(${(sin * 1.6).toFixed(2)}deg)`.replace(/(-?[\d.]+)u/, (m, n) => `calc(var(--u) * ${n})`);
+    s.el.style.transform = `translateZ(calc(var(--u) * ${(sin * 6).toFixed(2)})) rotateY(${-a}deg) rotateZ(${(-sin * 0.9).toFixed(2)}deg) skewY(${(sin * 1.6).toFixed(2)}deg)`;
     const z = a > 90 ? j + 1 : total - j + 1;
     s.el.style.zIndex = z * 2 + 1;
     s.front.style.setProperty("--shade", sin.toFixed(3));
     s.back.style.setProperty("--shade", sin.toFixed(3));
-    // shadow on the page under the turning one
-    const c = s.cast.style; c.zIndex = z * 2;
-    c.opacity = (sin * 0.85).toFixed(3);
-    const w = 150 * sin + 4;
-    if (a <= 90) { c.left = `calc(var(--u) * ${(298 + cos * 293).toFixed(1)})`; c.right = "auto"; c.width = `calc(var(--u) * ${w.toFixed(1)})`; c.background = "linear-gradient(90deg, rgb(0 0 0 / .38), rgb(0 0 0 / 0))"; }
-    else { c.left = `calc(var(--u) * ${(298 + cos * 293 - w).toFixed(1)})`; c.right = "auto"; c.width = `calc(var(--u) * ${w.toFixed(1)})`; c.background = "linear-gradient(270deg, rgb(0 0 0 / .38), rgb(0 0 0 / 0))"; }
+    // shadow on the page under the turning one: it follows the free edge, on whichever side it is
+    const width = 150 * sin + 4, edge = 298 + cos * 293, toRight = a <= 90;
+    Object.assign(s.cast.style, {
+      zIndex: z * 2,
+      opacity: (sin * 0.85).toFixed(3),
+      left: `calc(var(--u) * ${(toRight ? edge : edge - width).toFixed(1)})`,
+      width: `calc(var(--u) * ${width.toFixed(1)})`,
+      background: `linear-gradient(${toRight ? 90 : 270}deg, rgb(0 0 0 / .38), rgb(0 0 0 / 0))`,
+    });
     // only the face turned towards the reader is drawn, and reachable with the keyboard
     const showsBack = a > 90;
     s.front.style.visibility = showsBack ? "hidden" : "";
@@ -187,7 +181,6 @@ function render() {
     s.front.inert = showsBack; s.back.inert = !showsBack;
   });
   book.style.setProperty("--sh", single ? (144 - pan * 293).toFixed(1) : "0");
-  book.style.setProperty("--open", "1");
   const k = Math.round(pos);
   countEl.textContent = t("quests.nth", { n: pad(k + 1), total: pad(last() + 1) });
   prevBtn.disabled = k <= 0; nextBtn.disabled = k >= last();
@@ -241,7 +234,7 @@ function endDrag(e) {
     return;
   }
   const flick = -d.v * 220;                    // px/ms → fraction of a page
-  animateTo(pos + clamp(flick / 400, -1, 1) + (flick > 0 ? 0.25 : flick < 0 ? -0.25 : 0) * 0);
+  animateTo(pos + clamp(flick / 400, -1, 1));
   play("paper");
 }
 window.addEventListener("pointerup", endDrag);
@@ -287,4 +280,3 @@ async function load() {
 }
 initSoundToggle();
 load();
-if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__bookPos = (v) => { cancelAnimationFrame(raf); pos = v; render(); }; // local debugging only

@@ -4,6 +4,7 @@ import { sanityQuery, imageUrl } from "./sanity.js";
 import { addMarkers } from "./marker.js";
 import { initSoundToggle } from "./sound.js";
 import "./glass.js";
+import { mockupFor } from "./mockups.js";
 
 const QUERY = `{
   "list": *[_type == "quest"] | order(ordre asc) { titre, "slug": slug.current },
@@ -29,12 +30,6 @@ function demoQuest() {
   };
 }
 
-const MOCKUP_ALT = {
-  rise: "Rise Art on a laptop: the dark gallery of Japanese prints tinted violet and blue",
-  gesture: "Gesture Lab on a laptop: a glossy iridescent 3D shape on a white page",
-  tactus: "Tactus on a tablet with a keyboard: the word Tactus in white on black",
-  memory: "Horizontal Memory on a phone: a black and white photo with its date and caption",
-};
 function render({ list, quest }) {
   const index = list.findIndex((q) => q.slug === slug);
   const st = STATUS_LABEL[quest.statut] ? quest.statut : "in-progress";
@@ -51,11 +46,8 @@ function render({ list, quest }) {
   if (quest.apercu?.url) {
     img.src = quest.apercu.ext === "gif" ? quest.apercu.url : imageUrl(quest.apercu, { width: 1200, height: 960 });
     img.alt = quest.apercu.alt || "";
-    // laptop mockups that replace the Sanity cover for these quests
-    {
-      const m = /rise/i.test(slug) ? "rise" : /gesture/i.test(slug) ? "gesture" : /tactus/i.test(slug) ? "tactus" : /memory/i.test(slug) ? "memory" : "";
-      if (m) { img.removeAttribute("srcset"); img.src = `assets/img/quests/preview-${m}-mockup.jpg?v=3`; img.alt = MOCKUP_ALT[m]; }
-    }
+    const mockup = mockupFor(slug);
+    if (mockup) { img.removeAttribute("srcset"); img.src = mockup.src; img.alt = mockup.alt; }
   } else img.remove();
 
   const link = F("lien");

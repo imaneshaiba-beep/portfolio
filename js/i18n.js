@@ -206,7 +206,7 @@ function addSwitch() {
   window.addEventListener("resize", measure);
 }
 
-// <template> contents (cards cloned by works.js / quests.js) are translated too
+// <template> contents (cards cloned by works.js) are translated too
 apply();
 document.querySelectorAll("template").forEach((tpl) => apply(tpl.content));
 addSwitch();

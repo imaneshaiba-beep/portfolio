@@ -1,66 +1,10 @@
-/* Quests — vision board: a pinned grid-paper note in the middle, one polaroid per
-   experiment around it, a red string running from pin to pin, scrapbook stickers.
-   Header, footer, background and skeletons come from works.css. */
+/* Quest detail page (quest.html): polaroid, notes and gallery of one experiment. */
 
 .quests {
   width: min(92%, 84rem);
   margin-inline: auto;
   padding: clamp(1.5rem, 4vh, 3rem) 0 1rem; /* the dock room is left after "Legal notice" */
 }
-
-/* ---------- board ---------- */
-.board { position: relative; }
-.board__quests,
-.board {
-  --gap-x: clamp(2.25rem, 5vw, 5rem);    /* more air between the side quests */
-  --gap-y: clamp(3.5rem, 9vh, 6.5rem);
-}
-.board__quests {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-flow: row dense;
-  gap: var(--gap-y) var(--gap-x);
-  padding: 0; list-style: none; align-items: start;
-}
-
-/* central note: sits in the middle column, spanning two rows */
-.board__note {
-  position: absolute; z-index: 3;
-  left: 50%; top: 0; translate: -50% 0;
-  width: calc((100% - 2 * var(--gap-x)) / 3 * 1.08);
-  rotate: -1.5deg;
-  padding: 2.75rem 2rem 2rem;
-  isolation: isolate;
-}
-/* the torn grid paper is a layer behind the content: the pin and the tape stay whole */
-.board__note::before {
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background:
-    linear-gradient(rgb(43 36 32 / .08) 1px, transparent 1px) 0 0 / 22px 22px,
-    linear-gradient(90deg, rgb(43 36 32 / .08) 1px, transparent 1px) 0 0 / 22px 22px,
-    #fbfaf6;
-  clip-path: polygon(0 1.5%, 6% 0, 13% 1.2%, 21% .2%, 30% 1.4%, 39% 0, 48% 1.1%, 57% .1%, 66% 1.3%, 75% 0, 84% 1.2%, 92% .2%, 100% 1%, 100% 100%, 0 100%);
-}
-.board__note::after { /* soft shadow under the torn paper */
-  content: ""; position: absolute; inset: 1.5% 0 0; z-index: -2;
-  box-shadow: 0 14px 34px rgb(41 28 18 / .14), 0 2px 4px rgb(41 28 18 / .08);
-}
-.board__note .pin { top: -.4rem; left: 50%; z-index: 7; width: 2.2rem; height: 3rem; }
-.board__note-tape { position: absolute; z-index: 5; top: -1rem; width: 6.5rem; height: auto; filter: drop-shadow(0 1px 1px rgb(41 28 18 / .15)); }
-.board__note-tape--left { left: -1.5rem; rotate: -32deg; }
-.board__note-tape--right { right: -1.5rem; rotate: 28deg; }
-.board__note-cardboard { position: absolute; z-index: -3; inset: auto; left: -9%; top: 6%; width: 118%; height: auto; rotate: 4deg; filter: drop-shadow(0 10px 18px rgb(41 28 18 / .18)); pointer-events: none; }
-.board__note-star { position: absolute; z-index: 6; right: -1.6rem; bottom: -1.4rem; width: 4.25rem; height: auto; rotate: 14deg; filter: drop-shadow(1px 3px 3px rgb(41 28 18 / .3)); }
-.board__note-kicker { font-size: .875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--color-ink-muted); text-align: center; }
-.board__note-title { margin: .5rem 0 1rem; font-family: var(--font-handwritten); font-weight: 400; font-size: clamp(3rem, 5.5vw, 5rem); line-height: .95; text-align: center; }
-.board__note-sub { margin-top: .6rem; font-size: .875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-muted); text-align: center; }
-.board__note-text { font-family: var(--font-handwritten); font-size: clamp(1.1rem, 1.6vw, 1.4rem); line-height: 1.3; text-align: center; }
-.board__legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; margin-top: 1.25rem; padding: 0; list-style: none; font-size: .875rem; }
-.board__legend li { display: inline-flex; align-items: center; gap: .35rem; }
-
-/* the middle column is reserved for the note on desktop: polaroids go left / right of it,
-   then below it on all three columns */
-.board__quests::before { content: ""; grid-column: 2; grid-row: 1 / span 2; height: var(--note-h, 30rem); }
 
 /* ---------- polaroid ---------- */
 .polaroid { --tilt: -3deg; --shift: 0rem; position: relative; z-index: 3; width: min(100%, 25rem); justify-self: center; translate: 0 var(--shift); rotate: var(--tilt); transform-origin: 50% 0%; transition: rotate .35s cubic-bezier(.2, .9, .3, 1.3), translate .35s cubic-bezier(.2, .9, .3, 1.3); }
@@ -144,37 +88,14 @@
 .status-icon--in-progress { background: linear-gradient(90deg, var(--color-backdrop-yellow) 50%, transparent 50%); }
 .status-icon--next { border-style: dashed; opacity: .7; }
 
-/* ---------- red string (svg drawn over the board) ---------- */
-.board__string { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.board__string path { fill: none; stroke: #d8352a; stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(1px 2px 1px rgb(41 28 18 / .25)); }
-
-/* ---------- stickers & doodles ---------- */
-.board__deco { position: absolute; z-index: 2; height: auto; pointer-events: none; filter: drop-shadow(1px 3px 3px rgb(41 28 18 / .2)); }
-.board__deco--coffee { width: 15rem; top: -4rem; left: 22%; z-index: 0; opacity: .7; filter: none; rotate: 30deg; }
-.board__deco--button-star { width: 3.75rem; top: 62%; left: 30%; rotate: -12deg; z-index: 6; }
-.board__deco--star-m { width: 3rem; top: 8%; left: 33%; rotate: 18deg; }
-.board__deco--flower { width: 4.5rem; top: 78%; left: -2%; rotate: 15deg; z-index: 6; }
-
-.board__doodle { position: absolute; z-index: 2; height: auto; overflow: visible; pointer-events: none; fill: none; stroke: var(--color-brick); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-
-/* ---------- empty / error ---------- */
-.board__message { grid-column: 1; display: grid; gap: .6rem; justify-items: start; padding: 1.5rem; background: #fbfaf6; rotate: -2deg; box-shadow: 0 12px 26px rgb(41 28 18 / .14); }
-.board__message p:first-child { font-family: var(--font-handwritten); font-size: 1.8rem; line-height: 1.1; }
-.board__message-hint { font-size: .9375rem; color: var(--color-ink-muted); }
-
 /* skeleton */
 .polaroid--loading { display: grid; gap: .8rem; padding: .75rem .75rem 1.1rem; background: #fbfaf6; }
 .polaroid--loading .skeleton--image { aspect-ratio: 5 / 4; }
 
 /* ---------- small screens: one column, note first ---------- */
 @media (max-width: 52rem) {
-  .board__note { position: relative; left: auto; translate: none; width: auto; margin-bottom: 3rem; }
-  .board__quests { grid-template-columns: 1fr; gap: 4.5rem; }
-  .board__quests::before { display: none; }
   .polaroid { --shift: 0rem !important; }
   .polaroid:nth-child(1), .polaroid:nth-child(2) { grid-row: auto; margin-top: 0; }
-  .board__deco--button-star, .board__deco--flower, .board__deco--coffee { display: none; }
-  .board__note-cardboard { left: -4%; width: 108%; }
 }
 
 /* the title link covers the whole polaroid → opens the detail page */
@@ -224,7 +145,8 @@
 .polaroid .polaroid__label { left: 57%; max-width: 74%; }
 .polaroid:nth-child(even) .polaroid__label { left: 43%; }
 /* phones: room under the tapes at the top; the dock room is left by "Legal notice" at the end */
-@media (max-width: 52rem), (orientation: portrait) { .quests { padding-top: 6.75rem; padding-bottom: 1rem; } }
+@media (max-width: 52rem), (orientation: portrait) { .quests { padding-top: 6.75rem; padding-bottom: 1rem; }
+}
 
 /* "View experiment": same as "View live site" on Works — thin black underline (it reads as a link),
    orange highlighter on hover (auto-played on touch screens, see js/marker.js) */
@@ -239,31 +161,23 @@
   .quest-detail__meta a[data-field="lien"] { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .9375rem; }
 }
 
-/* ---------- more of the home page kit around the board (stickers, buttons, torn papers) ---------- */
-.board__deco--tartan { width: clamp(9rem, 16vw, 15rem); top: -2.5rem; right: -3%; rotate: 8deg; z-index: 0; }
-.board__deco--sunflower { width: clamp(2.6rem, 4vw, 3.8rem); top: 33%; right: 1%; rotate: 10deg; z-index: 6; }
-.board__deco--sparks { width: clamp(3.5rem, 6vw, 5.5rem); top: 40%; left: 4%; rotate: -10deg; }
-.board__deco--strawberry { width: clamp(3rem, 5vw, 4.5rem); top: 14%; right: 24%; rotate: 14deg; z-index: 6; }
-.board__deco--frog { width: clamp(2.6rem, 4.2vw, 3.8rem); top: 58%; right: 29%; rotate: -14deg; z-index: 6; }
-@media (max-width: 52rem) {
-  .board__deco--tartan, .board__deco--sparks, .board__deco--strawberry, .board__deco--frog, }
-
 /* detail page: scraps of the home page kit around the polaroid so the page never feels empty */
 .quest-deco { position: absolute; height: auto; pointer-events: none; z-index: 0; filter: drop-shadow(1px 3px 3px rgb(41 28 18 / .2)); }
 .quest-deco--sparks { width: clamp(3.5rem, 6vw, 5.5rem); left: 52%; top: 5%; rotate: -10deg; }
 .quest-detail { position: relative; z-index: 1; }
-@media (max-width: 52rem) { .quest-deco { display: none; } }
+@media (max-width: 52rem) { .quest-deco { display: none; }
+}
 /* the paper clip grips the top edge of the print (it turns with it) */
 .quest-detail__clip { position: absolute; z-index: 4; width: clamp(2.6rem, 4vw, 3.6rem); height: auto; right: 14%; top: -1.5rem; rotate: 18deg; pointer-events: none; filter: drop-shadow(1px 3px 2px rgb(41 28 18 / .3)); }
 /* a torn gingham scrap tucked behind the print, like on the board */
 .quest-detail__hero { position: relative; }
 .quest-detail__scrap { position: absolute; z-index: 0; width: 38%; height: auto; left: -3%; bottom: -9%; rotate: -5deg; pointer-events: none; filter: drop-shadow(0 6px 12px rgb(41 28 18 / .18)); }
 .quest-detail__polaroid { z-index: 1; }
-@media (max-width: 52rem) { .quest-detail__scrap { display: none; } }
+@media (max-width: 52rem) { .quest-detail__scrap { display: none; }
+}
 
 /* detail page: everything 10 % larger */
 .quest-detail { zoom: 1.1; }
-
 
 /* detail sheet: each label stays level with its value, and long tool lists wrap inside the page */
 .quest-detail__meta > div { align-items: center; }

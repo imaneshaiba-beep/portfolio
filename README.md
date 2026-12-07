@@ -1,61 +1,60 @@
 # Portfolio — Shaiba Imane
 
-Vanilla HTML / CSS / JS + GSAP. Design source: Figma file "portfolio", page "Portfolio"
-(sections *Home*, *Work*, *Quests* — marked Ready for dev).
+Front-end developer portfolio: a scrapbook you scroll sideways, project folders that stack like file dividers, and side quests bound in a ring binder you can leaf through.
 
-## Run locally
+**Live site → [shaiba-imane.vercel.app](https://shaiba-imane.vercel.app)**
 
-```bash
-cd ~/Desktop/portfolio_code
-python3 -m http.server 8765
-# open http://127.0.0.1:8765
-```
+## Highlights
 
-(Use a local server, not `file://`: fonts and the Sanity fetch need an http origin.)
+- **No framework, no build step**: semantic HTML, CSS and native ES modules. GSAP drives the home and works scroll scenes.
+- **Content from a headless CMS**: projects and side quests come from Sanity; adding one needs no code change.
+- **Hand-built ring binder**: pages turned by drag, swipe, wheel, click or keyboard, one page at a time on phones, tested on WebKit and Chromium.
+- **Design fidelity**: design tokens mirror the Figma variables; layouts scale from one reference grid.
+- **Accessibility**: skip links, visible focus, keyboard navigation, alternative texts, `prefers-reduced-motion` respected, sound can be switched off.
+- **Privacy**: no cookie, no analytics, no form. Only functional preferences are kept in the browser.
+- **Bilingual interface**: French and English.
 
 ## Structure
 
 ```
-index.html            Home — horizontal scrapbook
-works.html            Works — project folders loaded from Sanity (pinned stack)
-quests.html           Side quests — vision-board of experiments (Sanity `quest`)
-quest.html            Quest detail page (?q=<slug>)
-legal.html            Legal notice, privacy (GDPR), accessibility statement, credits
-css/tokens.css        design tokens = Figma variables (colors, spacing, radius, --u)
-css/base.css          fonts, reset, utilities (.sr-only, .grain)
-css/components.css    fixed header links + liquid-glass dock (shared by every page)
-css/home.css          Home layout: one rule per Figma layer
-css/works.css         Works page: folder grid, skeleton, decorations
-js/home.js            horizontal scroll (GSAP ScrollTrigger), scroll / hover motion, to-do list
-js/works.js           fetch projects, build folders from <template>, "deal" animation
-js/sanity.js          read-only Sanity client (project op2qjg9p, dataset production) + image URLs
-js/intro.js           welcome intro (handwritten name, cursor trail)
-js/quests.js          board, polaroids, red string
-js/quest.js           detail page + js/portable-text.js (rich text renderer)
-js/sound.js           sounds (synthesized + recorded keyboard / folder)
-js/marker.js          hover effects on links: highlighter, marker underline, felt-pen circle
-studio/               Sanity Studio (schemas: projet, quest) — `cd studio && npm run dev`
-assets/fonts/         Tox Typewriter, i eat crayons (woff2)
-assets/img/home/      WebP exports (2x the 1080p size) + backdrop SVG
+index.html          home, horizontal scrapbook
+works.html          projects, stacked folders (Sanity `projet`)
+quests.html         side quests, ring binder (Sanity `quest`)
+quest.html          one quest in detail (?q=<slug>)
+legal.html          legal notice, privacy (GDPR), accessibility, credits
+
+css/tokens.css      design tokens = Figma variables
+css/base.css        fonts, reset, utilities
+css/components.css  header, dock and other shared pieces
+css/<page>.css      one stylesheet per page (reliure.css = the binder)
+
+js/sanity.js        read-only Sanity client and image URLs
+js/home.js          horizontal scroll and motion of the home page
+js/works.js         project folders and their scroll animation
+js/reliure.js       the ring binder
+js/quest.js         quest detail page
+js/mockups.js       device mock-ups shared by the binder and the detail page
+js/i18n.js          French / English
+js/sound.js         interface sounds
+js/buddy.js         Pix, the pixel folder mini game
+
+studio/             Sanity Studio (schemas `projet` and `quest`)
 ```
 
-## How the Home layout works
+## Run locally
 
-- The composition is a 4254 × 1080 artboard. `.track` keeps that ratio at the
-  viewport height (`aspect-ratio: 4254 / 1080`).
-- Every piece is placed with `--x / --y / --w / --h` in **%** of its container,
-  plus `--r` (rotation) and `--sh` (drop shadow). Values come straight from Figma.
-- Type and shadows scale with `--u` (1 artboard px = `100vh / 1080`).
-- Vertical scroll drives the track horizontally (pinned ScrollTrigger). With
-  `prefers-reduced-motion` or without GSAP: native horizontal scroll.
+A local server is required (ES modules and the Sanity requests need an http origin):
 
-## Content
+```bash
+python3 -m http.server 8765
+```
 
-Home copy is static (in English). Projects come from Sanity (`projet` documents,
-ordered by `ordre`): add or edit them in the Studio, no code change needed.
+Then open <http://127.0.0.1:8765>. Content editing: `cd studio && npm install && npm run dev`.
 
-## To check before going live
+## Deployment
 
-- Font licences: both fonts say “All Rights Reserved”. Confirm web embedding is allowed
-  (or buy a web licence) before publishing.
-- Add the production domain to Sanity → API → CORS origins.
+Every push to `main` is deployed by Vercel. The Studio and local environment files are never deployed.
+
+## Credits and rights
+
+Design and development: **Shaiba Imane**. All rights reserved. Third-party credits (typefaces, libraries) are listed on the [legal page](https://shaiba-imane.vercel.app/legal.html).
