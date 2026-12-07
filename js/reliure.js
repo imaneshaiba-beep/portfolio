@@ -35,7 +35,7 @@ const sticker = (name, w, h) => el("img", "sticker", { src: `${IMG}${name}.webp`
 const tape = (cls = "") => el("img", `tape ${cls}`.trim(), { src: "assets/img/home/tape-kraft.webp", alt: "", width: 300, height: 157, "aria-hidden": "true", draggable: "false" });
 const pad = (n) => String(n).padStart(2, "0");
 // laptop mockups that replace the Sanity cover for these quests
-const mockup = (slug = "") => { const m = slug.match(/rise|gesture|tactus|memory/i); return m ? `${IMG}preview-${m[0].toLowerCase()}-mockup.jpg?v=2` : ""; };
+const mockup = (slug = "") => { const m = slug.match(/rise|gesture|tactus|memory/i); return m ? `${IMG}preview-${m[0].toLowerCase()}-mockup.jpg?v=3` : ""; };
 const MOCKUP_ALT = {
   rise: "Rise Art on a laptop: the dark gallery of Japanese prints tinted violet and blue",
   gesture: "Gesture Lab on a laptop: a glossy iridescent 3D shape on a white page",
