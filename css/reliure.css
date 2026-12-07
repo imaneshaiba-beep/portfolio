@@ -170,23 +170,25 @@
 .book__nav > * { pointer-events: auto; }
 .book__count { position: fixed; left: 50%; top: clamp(1.1rem, 3.6vh, 2rem); translate: -50% 0; z-index: 6; }
 
-/* ---------- previous / next: paper index tabs stuck on the edges of the binder ---------- */
-.book__nav .book__btn { position: fixed; top: 38%; width: 3.2rem; height: 5rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 3px; color: var(--color-ink); box-shadow: 0 2px 5px rgb(41 28 18 / .3); transition: translate .2s ease, opacity .2s ease; }
-.book__btn svg { width: 2.3rem; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+/* ---------- previous / next: pixel arrows (like the pixel stickers of the home page) beside the binder ---------- */
+.book__nav .book__btn { position: fixed; top: 40%; width: 3.6rem; height: 3.6rem; display: grid; place-items: center; padding: 0; border: 0; background: none; transition: translate .15s steps(3), opacity .2s ease; }
+.book__btn svg { width: 3rem; height: 3rem; overflow: visible; }
+/* the shadow is on the button's drawing box, so it stays bottom right on the mirrored arrow too */
+.book__btn { filter: drop-shadow(4px 4px 0 var(--color-ink)); }
 /* 290.5u / 295.5u = outer edges of the two pages, from the middle of the screen */
-.book__nav .book__btn[data-prev] { left: max(.25rem, calc(50% - var(--u) * 290.5 - 2.7rem)); background: #f4b8c4; rotate: -2deg; }
-.book__nav .book__btn[data-next] { right: max(.25rem, calc(50% - var(--u) * 295.5 - 2.7rem)); background: #ffb066; rotate: 2deg; }
-.book__nav .book__btn[data-prev]:hover:not(:disabled) { translate: -5px 0; }
-.book__nav .book__btn[data-next]:hover:not(:disabled) { translate: 5px 0; }
-.book__nav .book__btn:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
-.book__nav .book__btn:disabled { opacity: .4; box-shadow: none; }
+.book__nav .book__btn[data-prev] { left: max(.25rem, calc(50% - var(--u) * 290.5 - 4.2rem)); fill: #f4b8c4; }
+.book__nav .book__btn[data-next] { right: max(.25rem, calc(50% - var(--u) * 295.5 - 4.2rem)); fill: #ffb066; }
+.book__nav .book__btn[data-prev]:hover:not(:disabled) { translate: -6px 0; }
+.book__nav .book__btn[data-next]:hover:not(:disabled) { translate: 6px 0; }
+.book__nav .book__btn:focus-visible { outline: 2px dashed var(--color-ink); outline-offset: 4px; }
+.book__nav .book__btn:disabled { opacity: .3; }
 @media (prefers-reduced-motion: reduce) { .book__nav .book__btn { transition: none; } }
 
 /* ---------- phones held upright: one page fills the width (js/reliure.js slides from page to page) ---------- */
 @media (max-width: 52rem) and (orientation: portrait) {
   .binder-stage { display: block; justify-items: start; padding-top: 7.5rem; overflow: hidden; }
   .book { --ph: min(calc(92vw * 1.425), calc(var(--vh) - 19.5rem)); margin-left: calc(50% - var(--u) * 295.5); }
-  .book__nav .book__btn { top: auto; bottom: 9.5rem; width: 4rem; height: 2.7rem; }
+  .book__nav .book__btn { top: auto; bottom: 9.9rem; width: 3.4rem; height: 3rem; }
   .book__nav .book__btn[data-prev] { left: calc(50% - 6.4rem); right: auto; }
   .book__nav .book__btn[data-next] { right: calc(50% - 6.4rem); left: auto; }
   .book__count { top: auto; bottom: 10.4rem; }
@@ -224,6 +226,7 @@
   .pg--text .tools, .pg--text .links { padding-left: 0; }
   .pg--text .tools { font-size: calc(var(--t) * 10.5); line-height: 1.35; }
   .pg--text .sticker, .pg--text .tape { display: none; }
+  .book__btn svg { width: 2.4rem; height: 2.4rem; }
 }
 /* landscape phones: a smaller dock so it does not cover the text */
 @media (max-height: 30rem) and (orientation: landscape) {
