@@ -116,6 +116,11 @@
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
   padding-inline: .1em;
 }
+/* each title is highlighted in a colour taken from its project; a new project keeps the orange */
+[data-projet="marais-de-biestebroeck"] { --color-highlight: rgb(166 120 78 / .5); } /* sepia photo */
+[data-projet="cabinet-infini"] { --color-highlight: rgb(255 208 30 / .78); }        /* yellow of the posters */
+/* the project link stays highlighted, in the same colour as the title */
+.folder__meta a[data-field="lien"] { padding-inline: .2em; background: linear-gradient(100deg, transparent .05em, var(--color-highlight) .18em, var(--color-highlight) calc(100% - .12em), transparent) no-repeat 0 75% / 100% .75em; }
 .folder__description { font-size: clamp(.9375rem, 1.9vh, 1.0625rem); line-height: 1.55; }
 
 .folder__meta { font-size: .875rem; line-height: 1.25rem; }

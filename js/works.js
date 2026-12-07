@@ -28,6 +28,8 @@ function fill(node, field, value) {
 function buildFolder(project, index) {
   const li = template.content.firstElementChild.cloneNode(true);
   li.style.setProperty("--i", index);
+  // hook for the highlighter colour of each project (css/works.css)
+  li.dataset.projet = (project.titre || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
   fill(li, "numero", String(index + 1).padStart(2, "0"));
   fill(li, "titre", project.titre);
   fill(li, "description", project.description);
