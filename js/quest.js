@@ -30,6 +30,7 @@ function demoQuest() {
 }
 
 const MOCKUP_ALT = {
+  rise: "Rise Art on a laptop: the dark gallery of Japanese prints tinted violet and blue",
   gesture: "Gesture Lab on a laptop: a glossy iridescent 3D shape on a white page",
   tactus: "Tactus on a tablet with a keyboard: the word Tactus in white on black",
   memory: "Horizontal Memory on a phone: a black and white photo with its date and caption",
@@ -52,7 +53,7 @@ function render({ list, quest }) {
     img.alt = quest.apercu.alt || "";
     // laptop mockups that replace the Sanity cover for these quests
     {
-      const m = /gesture/i.test(slug) ? "gesture" : /tactus/i.test(slug) ? "tactus" : /memory/i.test(slug) ? "memory" : "";
+      const m = /rise/i.test(slug) ? "rise" : /gesture/i.test(slug) ? "gesture" : /tactus/i.test(slug) ? "tactus" : /memory/i.test(slug) ? "memory" : "";
       if (m) { img.removeAttribute("srcset"); img.src = `assets/img/quests/preview-${m}-mockup.jpg`; img.alt = MOCKUP_ALT[m]; }
     }
   } else img.remove();
