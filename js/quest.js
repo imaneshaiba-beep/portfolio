@@ -54,7 +54,7 @@ function render({ list, quest }) {
     // laptop mockups that replace the Sanity cover for these quests
     {
       const m = /rise/i.test(slug) ? "rise" : /gesture/i.test(slug) ? "gesture" : /tactus/i.test(slug) ? "tactus" : /memory/i.test(slug) ? "memory" : "";
-      if (m) { img.removeAttribute("srcset"); img.src = `assets/img/quests/preview-${m}-mockup.jpg`; img.alt = MOCKUP_ALT[m]; }
+      if (m) { img.removeAttribute("srcset"); img.src = `assets/img/quests/preview-${m}-mockup.jpg?v=2`; img.alt = MOCKUP_ALT[m]; }
     }
   } else img.remove();
 
