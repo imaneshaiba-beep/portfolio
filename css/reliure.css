@@ -247,8 +247,14 @@
   .pg--text .links a { line-height: 1.2; }
 }
 
-/* each title is highlighted in a colour taken from its project (see the photo opposite) */
-.pg--text[data-quest="gesture-lab"] .title span { --color-highlight: rgb(238 96 170 / .52); }        /* iridescent pink of the shape */
-.pg--text[data-quest="tactus"] .title span { --color-highlight: rgb(120 170 80 / .58); }             /* aloe green */
-.pg--text[data-quest="horizontal-memory"] .title span { --color-highlight: rgb(125 125 128 / .42); } /* black and white photo */
-.pg--text[data-quest="rise-art-japonisme"] .title span { --color-highlight: rgb(160 110 230 / .6); }
+/* one highlighter colour per quest, taken from its photo: used by the title and by the link */
+.pg--text[data-quest="gesture-lab"] { --color-highlight: rgb(238 96 170 / .52); }        /* iridescent pink of the shape */
+.pg--text[data-quest="tactus"] { --color-highlight: rgb(120 170 80 / .58); }             /* aloe green */
+.pg--text[data-quest="horizontal-memory"] { --color-highlight: rgb(125 125 128 / .42); } /* black and white photo */
+.pg--text[data-quest="rise-art-japonisme"] { --color-highlight: rgb(160 110 230 / .6); }
+
+/* pixel sunflower in the left margin, behind the binder (large screens only: no room on phones) */
+.binder-flower { display: none; }
+@media (min-width: 60.01rem) {
+  .binder-flower { display: block; position: fixed; left: clamp(.8rem, 2.4vw, 2.6rem); bottom: 4.6rem; width: clamp(3.6rem, 5vw, 5rem); height: auto; pointer-events: none; }
+}
