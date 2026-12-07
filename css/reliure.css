@@ -247,5 +247,8 @@
   .pg--text .links a { line-height: 1.2; }
 }
 
-/* Rise Art: its title is highlighted in the mauve of the project */
+/* each title is highlighted in a colour taken from its project (see the photo opposite) */
+.pg--text[data-quest="gesture-lab"] .title span { --color-highlight: rgb(238 96 170 / .52); }        /* iridescent pink of the shape */
+.pg--text[data-quest="tactus"] .title span { --color-highlight: rgb(120 170 80 / .58); }             /* aloe green */
+.pg--text[data-quest="horizontal-memory"] .title span { --color-highlight: rgb(125 125 128 / .42); } /* black and white photo */
 .pg--text[data-quest="rise-art-japonisme"] .title span { --color-highlight: rgb(160 110 230 / .6); }
