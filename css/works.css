@@ -143,7 +143,8 @@
 
 .folder__deco { position: absolute; z-index: 2; pointer-events: none; height: auto; }
 .folder__deco--tape { width: clamp(6rem, 11vw, 9rem); top: -1.4rem; left: 50%; translate: -50% 0; rotate: -4deg; }
-.folder__deco--clip { width: clamp(3.5rem, 6vw, 5rem); top: -2rem; right: 12%; rotate: 8deg; }
+/* the clip stands upright; the gap in the wire sits exactly on the edge of the print, so it really holds it */
+.folder__deco--clip { --clip: clamp(3.5rem, 6vw, 5rem); width: var(--clip); top: calc(var(--clip) * -.18); right: 12%; rotate: 49deg; }
 
 .folder__number {
   position: absolute; top: clamp(1rem, 2.5vw, 2rem); right: clamp(1.25rem, 3vw, 2.75rem);
