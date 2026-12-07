@@ -15,17 +15,9 @@ const anim = !!window.gsap && !REDUCED;
 
 /* ---------- sprite: the site's own pixel folder sticker (sticker-folder.webp, 18 × 14 pixels of
    6 px), brought to life with a face, legs and arms drawn on the same pixel grid ---------- */
-// folder colour: a different one on every visit, among all the colours he has worn
-// (never the same as last time: the previous one is remembered in this browser)
+// folder colour: drawn at random at each visit, among all the colours he has worn (nothing is stored)
 const COLOURS = ["sticker-folder", "sticker-folder-orange", "sticker-folder-blue", "sticker-folder-pink"]; // yellow, orange, blue, pink
-const FOLDER = (() => {
-  let last = null;
-  try { last = localStorage.getItem("pix-colour"); } catch { /* private mode: any colour */ }
-  const choices = COLOURS.filter((c) => c !== last);
-  const pick = choices[Math.floor(Math.random() * choices.length)];
-  try { localStorage.setItem("pix-colour", pick); } catch { /* ignore */ }
-  return `assets/img/home/${pick}.webp`;
-})();
+const FOLDER = `assets/img/home/${COLOURS[Math.floor(Math.random() * COLOURS.length)]}.webp`;
 const INK = "#141414", PINK = "#ff8fb3";
 const px = (cells, fill) => cells.map(([x, y]) => `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${fill}"/>`).join("");
 const LEGS = px([[5, 13], [5, 14], [4, 15], [5, 15], [10, 13], [10, 14], [10, 15], [11, 15]], INK);
