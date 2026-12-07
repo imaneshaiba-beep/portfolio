@@ -158,7 +158,13 @@ function render() {
     pan = f <= .5 ? f * 2 : 2 - f * 2;
     turned = k + Math.max(0, f * 2 - 1);
   }
+  // Which sheets can be seen? The top one of each pile, plus the one below a sheet that is turning.
+  // Faces and sheets are shown or hidden here rather than left to 3D depth sorting and
+  // backface-visibility, which Safari (iOS and macOS) does not render reliably: pages showed mirrored.
+  const done = Math.floor(turned), moving = turned > done;
+  leftPage.style.visibility = done >= 1 ? "hidden" : "";
   sheets.forEach((s, j) => {
+    s.el.style.visibility = j === done - 1 || j === done || (moving && j === done + 1) ? "" : "hidden";
     const p = clamp(turned - j, 0, 1);
     const a = ease(p) * 180;                    // eased angle: the page lifts, then falls
     const rad = (a * Math.PI) / 180, sin = Math.sin(rad), cos = Math.cos(rad);
@@ -174,8 +180,11 @@ function render() {
     const w = 150 * sin + 4;
     if (a <= 90) { c.left = `calc(var(--u) * ${(298 + cos * 293).toFixed(1)})`; c.right = "auto"; c.width = `calc(var(--u) * ${w.toFixed(1)})`; c.background = "linear-gradient(90deg, rgb(0 0 0 / .38), rgb(0 0 0 / 0))"; }
     else { c.left = `calc(var(--u) * ${(298 + cos * 293 - w).toFixed(1)})`; c.right = "auto"; c.width = `calc(var(--u) * ${w.toFixed(1)})`; c.background = "linear-gradient(270deg, rgb(0 0 0 / .38), rgb(0 0 0 / 0))"; }
-    // only the visible face can be reached with the keyboard
-    s.front.inert = a > 90; s.back.inert = a <= 90;
+    // only the face turned towards the reader is drawn, and reachable with the keyboard
+    const showsBack = a > 90;
+    s.front.style.visibility = showsBack ? "hidden" : "";
+    s.back.style.visibility = showsBack ? "" : "hidden";
+    s.front.inert = showsBack; s.back.inert = !showsBack;
   });
   book.style.setProperty("--sh", single ? (144 - pan * 293).toFixed(1) : "0");
   book.style.setProperty("--open", "1");
